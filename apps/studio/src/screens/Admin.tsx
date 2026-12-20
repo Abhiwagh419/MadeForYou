@@ -9,9 +9,9 @@ import { Shell } from "../ui/Shell";
 interface Report {
   id: string; page_id: string; slug: string; reason: string; details: string | null; contact: string | null;
   status: "open" | "removed" | "dismissed"; created_at: string; title: string; owner_id: string; page_status: string;
-  taken_down_at: string | null; open_for_page: number;
+  taken_down_at: string | null; open_for_page: number; owner_suspended_at: string | null;
 }
-interface Usage { users: number; pages: number; published: number; photos: number; photoMegabytes: number; storage: string }
+interface Usage { users: number; pages: number; published: number; photos: number; photoMegabytes: number; storage: string; databaseMegabytes?: number | null; photosPaused?: boolean }
 
 const KEY = "mfy:admin-token";
 const reasonLabel = (v: string) => REPORT_REASONS.find((r) => r.value === v)?.label ?? v;
@@ -49,6 +49,12 @@ export function Admin() {
     if (res.status === 200) setNotes((n) => { const { [r.id]: _done, ...rest } = n; return rest; });
     await load();
   };
+  const pause = async (r: Report, on: boolean) => {
+    if (on && !window.confirm("Pause this person's whole account? All their pages go offline and they cannot change anything until you un-pause it. (They can still sign up again with a new login, so use this for repeat problems.)")) return;
+    const res = await apiRaw(`/admin/users/${encodeURIComponent(r.owner_id)}/${on ? "suspend" : "unsuspend"}`, { method: "POST", json: on ? { reason: (notes[r.id] ?? "").trim() } : {}, headers: { "x-admin-token": token }, auth: false });
+    toast(res.status === 200 ? (on ? "Account paused. Their pages are offline." : "Account un-paused. Their pages can be published again.") : "That did not work");
+    await load();
+  };
   const restore = async (r: Report) => {
     const res = await apiRaw(`/admin/pages/${r.page_id}/restore`, { method: "POST", headers: { "x-admin-token": token }, auth: false });
     toast(res.status === 200 ? "Restored. The owner can publish it again." : "That did not work");
@@ -76,7 +82,7 @@ export function Admin() {
     <Shell>
       <div className="wrap account">
         <h1>Review</h1>
-        {usage && <p className="field-hint">{usage.users} {usage.users === 1 ? "person" : "people"} · {usage.published} live pages · {usage.photos} photos ({usage.photoMegabytes} MB) · storage: {usage.storage}</p>}
+        {usage && <p className="field-hint">{usage.users} {usage.users === 1 ? "person" : "people"} · {usage.published} live pages · {usage.photos} photos ({usage.photoMegabytes} MB) · storage: {usage.storage}{typeof usage.databaseMegabytes === "number" ? ` · database ${usage.databaseMegabytes} MB of 500` : ""}{usage.photosPaused ? " · NEW PHOTOS ARE PAUSED, the database is nearly full" : ""}</p>}
         <div className="head-row">
           <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Show reports already handled</label>
           <Button size="sm" variant="ghost" onClick={() => { sessionStorage.removeItem(KEY); setToken(""); setReports(null); }}>Close</Button>
@@ -115,6 +121,9 @@ export function Admin() {
                       {r.status === "removed" && r.taken_down_at && <Button size="sm" variant="ghost" onClick={() => restore(r)}>Restore</Button>}
                     </>
                   )}
+                  {r.owner_suspended_at
+                    ? <Button size="sm" variant="ghost" onClick={() => pause(r, false)}>Un-pause this account</Button>
+                    : <Button size="sm" variant="ghost" onClick={() => pause(r, true)}>Pause this account</Button>}
                 </div>
               </li>
             ))}

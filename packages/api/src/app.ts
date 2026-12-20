@@ -57,6 +57,17 @@ async function getFile(env: Env, id: string): Promise<Uint8Array | null> {
   return row ? new Uint8Array(row.data) : null;
 }
 
+// How big the database is right now, in bytes, or null where the host does not say.
+// Used only when photos live in the database (no R2), to pause new photos before the free 500 MB runs out.
+async function databaseBytes(env: Env): Promise<number | null> {
+  try {
+    const r = await env.DB.prepare("SELECT 1 AS size_probe").run();
+    return typeof r.meta?.size_after === "number" ? r.meta.size_after : null;
+  } catch {
+    return null;
+  }
+}
+
 class HttpError extends Error {
   constructor(public status: number, message: string, public extra?: Record<string, unknown>) {
     super(message);
@@ -121,10 +132,15 @@ export function createApp(overrides: Partial<Deps> = {}) {
     return c.json({ error: "Something went wrong on our side" }, 500);
   });
 
-  const need = async (c: Ctx): Promise<string> => {
+  const need = async (c: Ctx, opts: { allowPaused?: boolean } = {}): Promise<string> => {
     const id = c.get("userId");
     if (!id) throw new HttpError(401, "Please sign in");
-    await c.env.DB.prepare("INSERT INTO users (id, created_at) VALUES (?, ?) ON CONFLICT(id) DO NOTHING").bind(id, new Date(deps.now()).toISOString()).run();
+    const row = await c.env.DB.prepare("SELECT suspended_at FROM users WHERE id = ?").bind(id).first<{ suspended_at: string | null }>();
+    if (!row) await c.env.DB.prepare("INSERT INTO users (id, created_at) VALUES (?, ?) ON CONFLICT(id) DO NOTHING").bind(id, new Date(deps.now()).toISOString()).run();
+    else if (row.suspended_at && !opts.allowPaused) {
+      const mail = contactAddress(c.env);
+      throw new HttpError(403, `This account has been paused. ${mail ? `Please write to ${mail} to ask why.` : "Please get in touch with the person who runs MadeForYou."}`);
+    }
     return id;
   };
   const iso = () => new Date(deps.now()).toISOString();
@@ -332,6 +348,10 @@ export function createApp(overrides: Partial<Deps> = {}) {
 
     const existing = await c.env.DB.prepare("SELECT owner_id, bytes FROM assets WHERE id = ?").bind(id).first<{ owner_id: string; bytes: number }>();
     if (existing && existing.owner_id !== userId) throw new HttpError(409, "That photo id is taken");
+    if (!existing && !c.env.FILES) {
+      const size = await databaseBytes(c.env);
+      if (size !== null && size > LIMITS.databaseSoftBytes) throw new HttpError(503, "Photo space on MadeForYou is full for now, so new photos are paused. Your page text still saves. Please try again in a few days.");
+    }
     const used = await c.env.DB.prepare("SELECT COALESCE(SUM(bytes), 0) AS n FROM assets WHERE owner_id = ?").bind(userId).first<{ n: number }>();
     if ((used?.n ?? 0) - (existing?.bytes ?? 0) + buf.byteLength > LIMITS.userBytes) throw new HttpError(413, "You have used all your free photo space. Delete some pages to free it up.");
 
@@ -517,7 +537,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
   });
 
   app.delete("/me", async (c) => {
-    const userId = await need(c);
+    const userId = await need(c, { allowPaused: true });
     const b = await readJson<{ confirm?: unknown }>(c);
     if (typeof b.confirm !== "string" || b.confirm.trim().toUpperCase() !== "DELETE") throw new HttpError(400, "Type DELETE to confirm");
     const gone = await eraseUser(c.env, userId);
@@ -762,6 +782,8 @@ export function createApp(overrides: Partial<Deps> = {}) {
       photos: await one("SELECT COUNT(*) AS n FROM assets"),
       photoMegabytes: Math.round((await one("SELECT COALESCE(SUM(bytes), 0) AS n FROM assets")) / 1024 / 1024 * 10) / 10,
       storage: c.env.FILES ? "r2" : "database (free limit 500 MB in total)",
+      databaseMegabytes: await databaseBytes(c.env).then((n) => (n === null ? null : Math.round(n / 1024 / 1024 * 10) / 10)),
+      photosPaused: c.env.FILES ? false : await databaseBytes(c.env).then((n) => n !== null && n > LIMITS.databaseSoftBytes),
     });
   });
   app.get("/admin/reports", async (c) => {
@@ -769,6 +791,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
     const status = c.req.query("status") === "all" ? "all" : "open";
     const { results } = await c.env.DB.prepare(
       `SELECT r.id, r.page_id, r.slug, r.reason, r.details, r.contact, r.status, r.created_at, p.title, p.owner_id, p.status AS page_status, p.taken_down_at,
+              (SELECT suspended_at FROM users u WHERE u.id = p.owner_id) AS owner_suspended_at,
               (SELECT COUNT(*) FROM reports x WHERE x.page_id = r.page_id AND x.status = 'open') AS open_for_page
          FROM reports r JOIN pages p ON p.id = r.page_id
         ${status === "open" ? "WHERE r.status = 'open'" : ""}
@@ -804,6 +827,32 @@ export function createApp(overrides: Partial<Deps> = {}) {
         origin: originOf(c), contactEmail: contactAddress(c.env), reporters: who.map((w) => w.contact),
       });
     }
+    return c.json({ ok: true });
+  });
+
+  const USER_ID = /^[A-Za-z0-9_:.-]{3,128}$/;
+  app.post("/admin/users/:id/suspend", async (c) => {
+    await admin(c);
+    const id = c.req.param("id");
+    if (!USER_ID.test(id)) throw new HttpError(400, "That is not an account id");
+    const b = await readJson<{ reason?: unknown }>(c);
+    const reason = typeof b.reason === "string" ? b.reason.trim().slice(0, 300) : "";
+    const known = await c.env.DB.prepare("SELECT id FROM users WHERE id = ?").bind(id).first();
+    if (!known) throw new HttpError(404, "No such account");
+    await c.env.DB.batch([
+      c.env.DB.prepare("UPDATE users SET suspended_at = ?, suspend_reason = ? WHERE id = ?").bind(iso(), reason || null, id),
+      c.env.DB.prepare("UPDATE pages SET status = 'draft', taken_down_at = ?, takedown_reason = ?, updated_at = ? WHERE owner_id = ? AND deleted_at IS NULL AND taken_down_at IS NULL").bind(iso(), "Account paused", iso(), id),
+    ]);
+    return c.json({ ok: true });
+  });
+  app.post("/admin/users/:id/unsuspend", async (c) => {
+    await admin(c);
+    const id = c.req.param("id");
+    if (!USER_ID.test(id)) throw new HttpError(400, "That is not an account id");
+    await c.env.DB.batch([
+      c.env.DB.prepare("UPDATE users SET suspended_at = NULL, suspend_reason = NULL WHERE id = ?").bind(id),
+      c.env.DB.prepare("UPDATE pages SET taken_down_at = NULL, takedown_reason = NULL, updated_at = ? WHERE owner_id = ? AND takedown_reason = 'Account paused'").bind(iso(), id),
+    ]);
     return c.json({ ok: true });
   });
 

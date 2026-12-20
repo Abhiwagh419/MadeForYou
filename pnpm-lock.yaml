@@ -54,6 +54,33 @@ importers:
       '@clerk/clerk-react':
         specifier: ^5.61.12
         version: 5.61.12(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@fontsource/cormorant-garamond':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/dm-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/fraunces':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource/hind':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/kalam':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/noto-sans-devanagari':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource/noto-serif-devanagari':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/poppins':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/rozha-one':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@madeforyou/api':
         specifier: workspace:*
         version: link:../../packages/api
@@ -550,6 +577,33 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/cormorant-garamond@5.3.1':
+    resolution: {integrity: sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==}
+
+  '@fontsource/dm-sans@5.3.1':
+    resolution: {integrity: sha512-qe5M3z4+aqz7XsfqUCCNnLDnjb1K/NbejQMdgtEECgT2skQLzFpStZrJFPkNRUoNhZaejt6xba57uA+FRyEzJg==}
+
+  '@fontsource/fraunces@5.3.2':
+    resolution: {integrity: sha512-l14CWHpshd4LpLBQKL9EqVq7i7MD3ku3VZHjmSuH5UVaGSA6jl1zEWoNroEuRslzJHOcoP8CIz8zOru+5oWReQ==}
+
+  '@fontsource/hind@5.3.1':
+    resolution: {integrity: sha512-aAWibCWewkR3/GI22BNng3GEnulYFps2vLLtQcxcoxWeZRDa9fAVbPAdxWKaxBxW4jf0g5G2XX4lr27Q8enJ2w==}
+
+  '@fontsource/kalam@5.3.1':
+    resolution: {integrity: sha512-QpaS1JPtB6h3nSMars+m4XQzTmPFzIjLbpufaRO1V3CuLLbYFkCnw2T75BoHvGsvAveIM/0FMV9K9NnayEDtZw==}
+
+  '@fontsource/noto-sans-devanagari@5.3.2':
+    resolution: {integrity: sha512-+Xavw/t+nCMCdfY/SF0HSkObUjBK09I60fKTy4JMK8jEHKy1ihXJksO47qyiwN9ZH3JviQubvIKJCA3yfHiPHA==}
+
+  '@fontsource/noto-serif-devanagari@5.3.1':
+    resolution: {integrity: sha512-Vlx+hNzYRKGCyXKMOLjDrqmyznC/ceJkmMkZPfzAtVeQ559AXMplLSA5h3KM8g5jquez76YowLA554RBSugbXQ==}
+
+  '@fontsource/poppins@5.3.1':
+    resolution: {integrity: sha512-sH7ktN6Hs8VatX6SgvQCVDXk3HonZZNMPhjJT3PaY/4qhzDWKDcqydQG/550sqbjiSLrEqHTsr0EnAT+zcgq/A==}
+
+  '@fontsource/rozha-one@5.3.1':
+    resolution: {integrity: sha512-r/0oh9jWiMxhejII9XroyCoS+PohcLR21nXoRtxmvOKHIZhJa2LgAtcfVsxLHVPSSr1t/M94MV3Y7ZovjFDkZA==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2044,6 +2098,24 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource/cormorant-garamond@5.3.1': {}
+
+  '@fontsource/dm-sans@5.3.1': {}
+
+  '@fontsource/fraunces@5.3.2': {}
+
+  '@fontsource/hind@5.3.1': {}
+
+  '@fontsource/kalam@5.3.1': {}
+
+  '@fontsource/noto-sans-devanagari@5.3.2': {}
+
+  '@fontsource/noto-serif-devanagari@5.3.1': {}
+
+  '@fontsource/poppins@5.3.1': {}
+
+  '@fontsource/rozha-one@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

@@ -3,7 +3,9 @@ import type { Content } from "./content";
 export const LIMITS = {
   pagesPerUser: 30,
   assetBytes: 1.5 * 1024 * 1024,
-  userBytes: 25 * 1024 * 1024,
+  userBytes: 15 * 1024 * 1024,
+  // The free database holds 500 MB in all. Past this size new photos are paused, so pages keep saving.
+  databaseSoftBytes: 430 * 1024 * 1024,
   titleChars: 60,
 } as const;
 

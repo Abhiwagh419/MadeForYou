@@ -212,6 +212,35 @@ describe("what a visitor can see (the core promise)", () => {
   });
 });
 
+describe("pausing an account", () => {
+  it("takes the person's pages offline, blocks their changes, and can be undone", async () => {
+    await upload("troll", "ast_photo1");
+    await savePage("troll", "pg_abcdef1");
+    expect((await publish("troll", "pg_abcdef1")).status).toBe(200);
+    expect((await call("GET", "/p/priya")).status).toBe(200);
+
+    const admin = { "x-admin-token": "admin-token-123" };
+    expect((await call("POST", "/admin/users/troll/suspend", { headers: {}, json: {} })).status).toBe(403);
+    expect((await call("POST", "/admin/users/nobody/suspend", { headers: admin, json: {} })).status).toBe(404);
+    expect((await call("POST", "/admin/users/dev_troll/suspend", { headers: admin, json: { reason: "spam" } })).status).toBe(200);
+
+    expect((await call("GET", "/p/priya")).status).toBe(404);
+    const blocked = await savePage("troll", "pg_abcdef2");
+    expect(blocked.status).toBe(403);
+    expect(blocked.text).toMatch(/paused/i);
+    expect((await call("GET", "/me/pages", { user: "abhi" })).status).toBe(200);
+
+    expect((await call("POST", "/admin/users/dev_troll/unsuspend", { headers: admin, json: {} })).status).toBe(200);
+    expect((await savePage("troll", "pg_abcdef2")).status).toBe(200);
+    expect((await publish("troll", "pg_abcdef1")).status).toBe(200);
+  });
+  it("still lets a paused person delete their own data", async () => {
+    await savePage("troll", "pg_abcdef1");
+    await call("POST", "/admin/users/dev_troll/suspend", { headers: { "x-admin-token": "admin-token-123" }, json: {} });
+    expect((await call("DELETE", "/me", { user: "troll", json: { confirm: "DELETE" } })).status).toBe(200);
+  });
+});
+
 describe("photos", () => {
   it("accepts a real image and rejects disguised or oversized files", async () => {
     expect((await upload("abhi", "ast_photo1")).status).toBe(200);
@@ -230,6 +259,24 @@ describe("photos", () => {
     for (let i = 0; i < fits; i++) expect((await upload("abhi", `ast_fill${String(i).padStart(2, "0")}`, chunk)).status).toBe(200);
     expect((await upload("abhi", "ast_fill_over", chunk)).status).toBe(413);
     expect((await upload("sam", "ast_samphoto", chunk)).status).toBe(200);
+  });
+  it("pauses new photos, but not page saving, when the free database is nearly full", async () => {
+    const full = makeEnv({ FILES: undefined });
+    const real = full.DB.prepare.bind(full.DB);
+    let size = 100 * 1024 * 1024;
+    full.DB.prepare = (q: string) => {
+      const st = real(q);
+      return q.includes("size_probe") ? { ...st, run: async () => ({ success: true, meta: { size_after: size } }) } : st;
+    };
+    const c = makeClient(full, { now: () => t });
+    const up = (id: string) => c("PUT", `/assets/${id}`, { user: "abhi", body: webp(), headers: { "content-type": "image/webp" } });
+    expect((await up("ast_early1")).status).toBe(200);
+    size = LIMITS.databaseSoftBytes + 1;
+    const paused = await up("ast_late1");
+    expect(paused.status).toBe(503);
+    expect(paused.text).toMatch(/paused/i);
+    expect((await up("ast_early1")).status).toBe(200);
+    expect((await c("PUT", "/pages/pg_abcdef1", { user: "abhi", json: { title: "For Priya", content: ready() } })).status).toBe(200);
   });
   it("nobody can take over another person's photo id", async () => {
     await upload("abhi", "ast_photo1");

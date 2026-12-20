@@ -10,6 +10,8 @@ Work through this top to bottom. When you finish, run the preflight check at the
 
 ## 2. Sign-in (Clerk production)
 
+Before anything else: in the Clerk dashboard turn on **email** sign-in (a one-time code is best). People who arrive from Instagram, Facebook or TikTok cannot use Google sign-in in those apps' own browsers, so email is the only way in for them.
+
 1. In Clerk, create the production instance from your development one, and add your domain.
 2. Clerk shows DNS records (a `clerk` subdomain and a few more). Add them in Cloudflare DNS with the proxy turned off (grey cloud).
 3. Under Social connections, set up Google with your own Google OAuth client. The shared development one does not carry over.

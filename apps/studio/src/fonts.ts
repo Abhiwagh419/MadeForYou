@@ -1,0 +1,37 @@
+// Fonts are served from this site itself (no request goes to Google).
+// Only the Latin and Devanagari letters are included, to keep the download small.
+import "@fontsource/fraunces/latin-500.css";
+import "@fontsource/fraunces/latin-600.css";
+import "@fontsource/fraunces/latin-700.css";
+import "@fontsource/fraunces/latin-500-italic.css";
+import "@fontsource/fraunces/latin-600-italic.css";
+import "@fontsource/poppins/latin-400.css";
+import "@fontsource/poppins/latin-500.css";
+import "@fontsource/poppins/latin-600.css";
+import "@fontsource/poppins/devanagari-400.css";
+import "@fontsource/poppins/devanagari-500.css";
+import "@fontsource/poppins/devanagari-600.css";
+import "@fontsource/kalam/latin-400.css";
+import "@fontsource/kalam/devanagari-400.css";
+import "@fontsource/noto-sans-devanagari/devanagari-400.css";
+import "@fontsource/noto-sans-devanagari/devanagari-600.css";
+import "@fontsource/noto-sans-devanagari/latin-400.css";
+import "@fontsource/noto-sans-devanagari/latin-600.css";
+import "@fontsource/noto-serif-devanagari/devanagari-400.css";
+import "@fontsource/noto-serif-devanagari/devanagari-600.css";
+import "@fontsource/noto-serif-devanagari/devanagari-700.css";
+import "@fontsource/noto-serif-devanagari/latin-400.css";
+import "@fontsource/noto-serif-devanagari/latin-600.css";
+import "@fontsource/noto-serif-devanagari/latin-700.css";
+import "@fontsource/rozha-one/latin-400.css";
+import "@fontsource/hind/latin-400.css";
+import "@fontsource/hind/latin-500.css";
+import "@fontsource/hind/latin-600.css";
+import "@fontsource/hind/devanagari-400.css";
+import "@fontsource/hind/devanagari-500.css";
+import "@fontsource/hind/devanagari-600.css";
+import "@fontsource/cormorant-garamond/latin-500.css";
+import "@fontsource/cormorant-garamond/latin-600.css";
+import "@fontsource/cormorant-garamond/latin-500-italic.css";
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-500.css";

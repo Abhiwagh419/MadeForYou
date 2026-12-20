@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { ClerkProvider, SignIn, SignUp, useAuth, useUser } from "@clerk/clerk-react";
 import { Sheet } from "../ui/Controls";
+import { InAppNotice } from "../ui/InAppNotice";
 import { CLERK_ROUTES, clerkKey } from "./config";
+import { detectInApp, type InApp } from "./inapp";
 
 interface Props {
   onState: (s: { ready: boolean; userId: string | null; label: string; getToken: () => Promise<string | null>; signOut: () => void }) => void;
@@ -38,6 +40,11 @@ const look = {
   },
 } as const;
 
+// Inside Instagram, Facebook, TikTok and similar apps Google refuses to sign people in,
+// so the Google (and other social) buttons are hidden there and email is what is left.
+const HIDE_SOCIAL = { socialButtonsRoot: { display: "none" }, socialButtons: { display: "none" }, dividerRow: { display: "none" } } as const;
+const lookFor = (inApp: InApp | null) => (inApp ? { ...look, elements: { ...look.elements, ...HIDE_SOCIAL } } : look);
+
 const oauthFlow = () => (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches ? "redirect" : "popup") as "redirect" | "popup";
 
 function Inner({ onState, open, onClose }: Props) {
@@ -46,6 +53,8 @@ function Inner({ onState, open, onClose }: Props) {
   const [mode, setMode] = useState<"in" | "up">("in");
   const here = useMemo(() => (open ? window.location.href : ""), [open]);
   const flow = useMemo(oauthFlow, []);
+  const inApp = useMemo(() => detectInApp(), []);
+  const appearance = useMemo(() => lookFor(inApp), [inApp]);
 
   useEffect(() => {
     onState({
@@ -66,10 +75,11 @@ function Inner({ onState, open, onClose }: Props) {
 
   return (
     <Sheet open={open && !isSignedIn} onClose={onClose} title={mode === "in" ? "Sign in to MadeForYou" : "Create your MadeForYou account"}>
+      {inApp && <InAppNotice app={inApp} />}
       {mode === "in" ? (
-        <SignIn routing="virtual" oauthFlow={flow} signUpUrl={CLERK_ROUTES.signUpUrl} forceRedirectUrl={here} appearance={look} />
+        <SignIn routing="virtual" oauthFlow={flow} signUpUrl={CLERK_ROUTES.signUpUrl} forceRedirectUrl={here} appearance={appearance} />
       ) : (
-        <SignUp routing="virtual" oauthFlow={flow} signInUrl={CLERK_ROUTES.signInUrl} forceRedirectUrl={here} appearance={look} />
+        <SignUp routing="virtual" oauthFlow={flow} signInUrl={CLERK_ROUTES.signInUrl} forceRedirectUrl={here} appearance={appearance} />
       )}
       <p className="auth-switch">
         {mode === "in" ? "New to MadeForYou? " : "Already have an account? "}
@@ -88,12 +98,15 @@ export default function ClerkBridge(props: Props) {
 }
 
 export function AuthPage({ mode }: { mode: "in" | "up" }) {
+  const inApp = useMemo(() => detectInApp(), []);
+  const appearance = useMemo(() => (inApp ? { variables: look.variables, elements: HIDE_SOCIAL } : { variables: look.variables }), [inApp]);
   return (
     <ClerkProvider {...providerProps()}>
+      {inApp && <InAppNotice app={inApp} />}
       {mode === "in" ? (
-        <SignIn routing="hash" signUpUrl={CLERK_ROUTES.signUpUrl} fallbackRedirectUrl={CLERK_ROUTES.after} appearance={{ variables: look.variables }} />
+        <SignIn routing="hash" signUpUrl={CLERK_ROUTES.signUpUrl} fallbackRedirectUrl={CLERK_ROUTES.after} appearance={appearance} />
       ) : (
-        <SignUp routing="hash" signInUrl={CLERK_ROUTES.signInUrl} fallbackRedirectUrl={CLERK_ROUTES.after} appearance={{ variables: look.variables }} />
+        <SignUp routing="hash" signInUrl={CLERK_ROUTES.signInUrl} fallbackRedirectUrl={CLERK_ROUTES.after} appearance={appearance} />
       )}
     </ClerkProvider>
   );

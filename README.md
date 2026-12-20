@@ -209,7 +209,7 @@ pnpm exec wrangler d1 execute madeforyou --remote --command "SELECT id, status, 
 
 The tests build their database from these same files, so a migration that does not apply makes the tests fail.
 
-Photos are stored in D1 by default. The limits are 25 MB per person, 1.5 MB per photo and 30 pages per person, and the free database holds 500 MB in total. To use R2 instead, create a bucket and add this to `wrangler.toml` (Cloudflare asks for a card to turn R2 on):
+Photos are stored in D1 by default. The limits are 15 MB per person, 1.5 MB per photo and 30 pages per person, and the free database holds 500 MB in total. To use R2 instead, create a bucket and add this to `wrangler.toml` (Cloudflare asks for a card to turn R2 on):
 
 ```toml
 [[r2_buckets]]
@@ -336,7 +336,7 @@ After a deploy, a quick manual check of the main flows:
 - **Login and ownership.** Every route that changes data needs a verified login and checks that the page, photo, template, message or delivery belongs to that person. Tests cover this.
 - **Locks are enforced on the server.** Locked, ended, private and password pages return no content. A taken-down page serves nothing, and its photos stop too.
 - **Page passwords** are stored as a keyed hash (HMAC-SHA256 with the server secret and a per-page salt), never as plain text. Guessing is limited to 8 tries per visitor per page per 10 minutes. It is not a slow hash, so people should choose long passwords.
-- **Request size limits** are checked on the bytes that actually arrive and not on the `Content-Length` header: 400 KB of JSON, 1.5 MB per photo, 25 MB and 30 pages per person.
+- **Request size limits** are checked on the bytes that actually arrive and not on the `Content-Length` header: 400 KB of JSON, 1.5 MB per photo, 15 MB and 30 pages per person.
 - **Uploads** are accepted only if the first bytes really are JPEG, PNG, WebP or one of the audio formats (WebM, MP4, Ogg, MP3). SVG is never accepted. Files are served with `nosniff`.
 - **Abuse limits** on guest forms, reports (5 an hour per visitor, 20 a day per page), uploads, password tries, admin guesses and email.
 - **Privacy.** Visitor addresses are only kept as a hash. Deleting an account removes the person's data at once, and deleted pages go after 30 days. The Privacy page says the same.
@@ -347,13 +347,15 @@ After a deploy, a quick manual check of the main flows:
 
 ## Known limitations
 
+- **Instagram, Facebook and TikTok browsers.** Google refuses to sign people in inside those in-app browsers. The sign-in box detects them (`apps/studio/src/lib/inapp.ts`), hides the Google button and puts email first with a short explanation. **For this to work, turn on email sign-in (code or password) in the Clerk dashboard.** Without it the box would be empty inside Instagram. Detection is a guess from the browser's name, so it only changes what is shown and never blocks anyone.
+- **Photos pause before the free database fills.** With no R2 bucket, once the database passes 430 MB new photos are refused with a friendly message, while page text keeps saving (`LIMITS.databaseSoftBytes`). The review page shows the size. Each person gets 15 MB of photos.
 - **Free plan limits.** D1 holds 500 MB in total, Brevo's free plan allows 300 emails a day (the site stops at 280), and Workers have limited CPU time per run. The review page shows how full the database is.
 - **One scheduled job.** Email and clean-up depend on the scheduler Worker. If it stops, scheduled emails and reminders wait and are sent when it runs again.
 - **Page passwords** use a keyed hash and not a deliberately slow one. Changing `SESSION_SECRET` breaks page passwords, invite links and unsubscribe links.
-- **Clerk development mode** until you have a domain. The sign-in box shows a "Development mode" label.
+- **Clerk development mode** until you have a domain. The sign-in box shows a "Development mode" label, and a development instance is limited to about 100 people (an older Clerk page says 500, so plan on 100). Moving to a production instance needs a domain.
 - **Email from a personal address** can land in spam. A domain you own fixes most of that.
-- **No account suspension.** The review page can take a page down, but there is no way to block a person, so the owner of a taken-down page could make a new one.
-- **Third parties.** Fonts load from Google Fonts, and embedded YouTube, Vimeo, Spotify and OpenStreetMap items connect to those companies when they load (the Privacy page says so). Hosting the fonts myself would be faster and more private.
+- **Pausing an account stops a person, not a login.** The review page has "Pause this account", which takes all their pages offline and blocks any change. They can still sign up again with a different email, so it is for repeat problems only.
+- **Third parties.** Embedded YouTube, Vimeo, Spotify and OpenStreetMap items connect to those companies when they load (the Privacy page says so). The fonts are hosted on the site itself (`apps/studio/src/fonts.ts`, from the `@fontsource` packages), so no font request goes to Google.
 - **Only tested with fakes.** Clerk login, Turnstile, Brevo delivery and the scheduled job are tested with stand-ins in the test suite. They can only be fully checked on the live site, using `#/status`, `/api/mail/status`, the scheduler logs and the checklist above.
 - **Openings.** Only the envelope opening is fully designed. The gift box, curtain and diary fall back to it.
 - **Words on the page.** Text a person writes has no Hindi version unless they add one. The fixed interface words are in `packages/renderer/src/labels.ts`.
