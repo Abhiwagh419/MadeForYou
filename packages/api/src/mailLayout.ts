@@ -17,6 +17,7 @@ export interface Layout {
   badge?: { label: string; tone: Tone };
   heading: string;
   paragraphs: string[];
+  code?: string;
   quote?: { label?: string; text: string };
   facts?: Fact[];
   notes?: string[];
@@ -71,6 +72,10 @@ function button(b: NonNullable<Layout["button"]>) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px"><tr><td bgcolor="#E11D48" style="background:#E11D48;border-radius:999px"><a href="${escHtml(b.url)}" style="display:inline-block;font-family:${SANS};font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;padding:14px 30px;border-radius:999px">${escHtml(b.label)}</a></td></tr></table>`;
 }
 
+function codeBox(c: string) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td align="center" bgcolor="#FFF8F0" style="background:#FFF8F0;border:2px dashed #F59E0B;border-radius:16px;padding:20px 8px"><div style="font-family:${SANS};font-size:11px;font-weight:bold;letter-spacing:0.7px;text-transform:uppercase;color:#7E626A;margin:0 0 8px">Your sign-in code</div><div style="font-family:'Courier New',Courier,monospace;font-size:40px;font-weight:bold;letter-spacing:8px;color:#4A0E1F">${escHtml(c)}</div></td></tr></table>`;
+}
+
 export function render(l: Layout): { html: string; text: string } {
   const unsub = l.unsubscribeUrl
     ? `<br><a href="${escHtml(l.unsubscribeUrl)}" style="color:#7E626A;text-decoration:underline">Stop emails like this</a>`
@@ -87,6 +92,7 @@ ${accentBar}
 ${l.badge ? badge(l.badge) : ""}
 <h1 style="margin:0 0 16px;font-family:${SERIF};font-size:28px;line-height:1.2;font-weight:bold;color:#4A0E1F">${escHtml(l.heading)}</h1>
 ${l.paragraphs.map(paragraph).join("")}
+${l.code ? codeBox(l.code) : ""}
 ${l.quote ? quote(l.quote) : ""}
 ${l.facts?.length ? facts(l.facts) : ""}
 ${l.notes?.length ? notes(l.notes) : ""}
@@ -103,6 +109,7 @@ ${l.button ? button(l.button) : ""}
     l.heading,
     "",
     ...l.paragraphs.flatMap((t) => [t, ""]),
+    ...(l.code ? [`Your sign-in code: ${l.code}`, ""] : []),
     ...(l.quote ? [...(l.quote.label ? [`${l.quote.label}:`] : []), `"${l.quote.text}"`, ""] : []),
     ...(l.facts ? [...l.facts.map((f) => `${f.label}: ${f.href ?? f.value}`), ""] : []),
     ...(l.notes ? [...l.notes, ""] : []),

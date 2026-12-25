@@ -1,24 +1,20 @@
-import { lazy, Suspense } from "react";
 import { authMode } from "../lib/config";
+import { saveLogin, useSession } from "../lib/auth";
+import SignIn from "../lib/SignIn";
 import { Button } from "../ui/Button";
 import { Shell } from "../ui/Shell";
 
-const ClerkPage = lazy(() => import("../lib/ClerkBridge").then((m) => ({ default: m.AuthPage })));
-
-export function AuthPage({ mode }: { mode: "in" | "up" }) {
+export function AuthPage(_: { mode: "in" | "up" }) {
+  const session = useSession();
   return (
     <Shell>
       <div className="wrap auth-page">
-        {authMode() === "clerk" ? (
-          <Suspense fallback={<p className="field-hint">Loading…</p>}>
-            <ClerkPage mode={mode} />
-          </Suspense>
+        {session.userId ? (
+          <Button href="/#/" iconRight="right">You are signed in. Go home</Button>
+        ) : authMode() === "own" ? (
+          <SignIn onDone={(l) => { saveLogin(l); window.location.assign("/"); }} />
         ) : (
-          <>
-            <h1>Signing in is not switched on here</h1>
-            <p className="field-hint">This copy of the site has no sign-in set up.</p>
-            <Button href="/#/" iconRight="right">Back to home</Button>
-          </>
+          <h1>Signing in is not switched on here</h1>
         )}
       </div>
     </Shell>

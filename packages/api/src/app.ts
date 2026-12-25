@@ -4,7 +4,8 @@ import {
   LIMITS, SUBMISSION, assetIds, checkPublishable, cleanEmail, cleanSubmission, gateState, isAssetId, slugStatus, validateContent, validateTemplate,
   type Content, type SubmissionKind,
 } from "@madeforyou/schema";
-import { authenticate, diagnose, verifyClerk } from "./auth";
+import { authenticate, diagnose } from "./auth";
+import { mountSignIn, verifySession } from "./signin";
 import { hashIp, hashPassword, randomHex, readToken, signToken, timingSafeEqual } from "./crypto";
 import { DAILY_CAP, blockEmail, contactAddress, deliverOne, escHtml, isBlocked, mailConfig, nextEvent, notifyDecision, notifyOwnerReported, notifyReport, readUnsub, remindersOn, runTick } from "./mail";
 import { eraseUser, purgeOld } from "./safety";
@@ -111,7 +112,7 @@ async function readJson<T>(c: Ctx): Promise<T> {
 }
 
 export function createApp(overrides: Partial<Deps> = {}) {
-  const deps: Deps = { verify: verifyClerk, now: () => Date.now(), fetch: (...a) => fetch(...a), ...overrides };
+  const deps: Deps = { verify: verifySession, now: () => Date.now(), fetch: (...a) => fetch(...a), ...overrides };
   const app = new Hono<{ Bindings: Env; Variables: Vars }>().basePath("/api");
 
   app.use("*", async (c, next) => {
@@ -136,6 +137,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
     const id = c.get("userId");
     if (!id) throw new HttpError(401, "Please sign in");
     const row = await c.env.DB.prepare("SELECT suspended_at FROM users WHERE id = ?").bind(id).first<{ suspended_at: string | null }>();
+    if (!row && id.startsWith("u_")) throw new HttpError(401, "Please sign in again");
     if (!row) await c.env.DB.prepare("INSERT INTO users (id, created_at) VALUES (?, ?) ON CONFLICT(id) DO NOTHING").bind(id, new Date(deps.now()).toISOString()).run();
     else if (row.suspended_at && !opts.allowPaused) {
       const mail = contactAddress(c.env);
@@ -155,6 +157,8 @@ export function createApp(overrides: Partial<Deps> = {}) {
     }
   };
   const ipOf = (c: Ctx) => hashIp(c.env.SESSION_SECRET, c.req.header("cf-connecting-ip") ?? c.req.header("x-forwarded-for") ?? "local");
+
+  mountSignIn(app, deps, { throttle, ipOf });
 
   const ownedPage = async (c: Ctx, id: string, userId: string): Promise<PageRow> => {
     if (!PAGE_ID.test(id)) throw new HttpError(404, "Page not found");
@@ -541,16 +545,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
     const b = await readJson<{ confirm?: unknown }>(c);
     if (typeof b.confirm !== "string" || b.confirm.trim().toUpperCase() !== "DELETE") throw new HttpError(400, "Type DELETE to confirm");
     const gone = await eraseUser(c.env, userId);
-    let loginRemoved = false;
-    const secret = c.env.CLERK_SECRET_KEY?.trim();
-    if (secret && !userId.startsWith("dev_")) {
-      try {
-        const res = await deps.fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(userId)}`, { method: "DELETE", headers: { authorization: `Bearer ${secret}` } });
-        loginRemoved = res.ok;
-      } catch {
-        loginRemoved = false;
-      }
-    }
+    const loginRemoved = true; // the account row holds the only login data
     return c.json({ ok: true, ...gone, loginRemoved });
   });
 

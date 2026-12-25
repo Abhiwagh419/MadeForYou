@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { setField, starterSkeleton, type Content } from "@madeforyou/schema";
-import { makeClient, makeEnv, makeJwtSetup } from "../src/testing";
+import { makeClient, makeEnv } from "../src/testing";
 
 const D = 86_400_000;
 let env: ReturnType<typeof makeEnv>;
@@ -176,7 +176,7 @@ describe("deleting an account", () => {
 
     const r = await call("DELETE", "/me", { user: "abhi", json: { confirm: " delete " } });
     expect(r.status).toBe(200);
-    expect(r.json).toMatchObject({ ok: true, pages: 1, photos: 1, loginRemoved: false });
+    expect(r.json).toMatchObject({ ok: true, pages: 1, photos: 1, loginRemoved: true });
 
     expect(await count("SELECT COUNT(*) AS n FROM pages WHERE owner_id = 'dev_abhi'")).toBe(0);
     expect(await count("SELECT COUNT(*) AS n FROM assets WHERE owner_id = 'dev_abhi'")).toBe(0);
@@ -192,18 +192,6 @@ describe("deleting an account", () => {
     expect(await count("SELECT COUNT(*) AS n FROM pages WHERE owner_id = 'dev_meera'")).toBe(1);
   });
 
-  it("also removes the login from Clerk when the server may", async () => {
-    const { sign, verify } = await makeJwtSetup();
-    const e = makeEnv({ CLERK_SECRET_KEY: "sk_test_abc" });
-    const c2 = makeClient(e, { now: () => t, fetch: fetchStub, verify });
-    const token = await sign("user_clerk1");
-    const auth = { authorization: `Bearer ${token}` };
-    await c2("PUT", "/pages/pg_safe0003", { headers: auth, json: { title: "x", content: page() } });
-    const r = await c2("DELETE", "/me", { headers: auth, json: { confirm: "DELETE" } });
-    expect(r.json).toMatchObject({ ok: true, loginRemoved: true });
-    expect(clerkDeletes).toEqual(["https://api.clerk.com/v1/users/user_clerk1"]);
-    expect(await ((e.DB.prepare("SELECT COUNT(*) AS n FROM pages").first()) as Promise<any>).then((x) => x.n)).toBe(0);
-  });
 });
 
 describe("old deleted data goes after 30 days", () => {

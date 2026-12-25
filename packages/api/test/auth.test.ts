@@ -27,12 +27,6 @@ describe("/api/diag explains a rejected login", () => {
     const call = makeClient(env, deps);
     return (await call("GET", "/diag", { headers: token ? { authorization: `Bearer ${token}` } : {} })).json;
   };
-  it("says so when the server has no sign-in settings", async () => {
-    const d = await diag(makeEnv({ ALLOW_DEV_AUTH: "0" }));
-    expect(d.serverConfigured).toBe(false);
-    expect(d.problem).toMatch(/no sign-in settings/);
-    expect(d.problem).toMatch(/deploy again/);
-  });
   it("says so when the browser sent no token", async () => {
     const d = await diag(makeEnv({ CLERK_ISSUER: "https://clerk.test" }));
     expect(d.hasToken).toBe(false);

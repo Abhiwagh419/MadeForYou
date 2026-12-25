@@ -36,7 +36,7 @@ let host: HTMLElement | null = null;
 beforeEach(() => {
   authRetry.delayMs = 10;
   vi.stubEnv("VITE_REMOTE", "1");
-  vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", "");
+  vi.stubEnv("VITE_DEV_LOGIN", "1");
   env = makeEnv();
   const app = createApp();
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -108,7 +108,7 @@ describe("Terms and Privacy", () => {
     }
     expect(JSON.stringify(PRIVACY)).toContain("30 days");
     expect(JSON.stringify(PRIVACY)).toMatch(/Brevo/);
-    expect(JSON.stringify(PRIVACY)).toMatch(/Clerk/);
+    expect(JSON.stringify(PRIVACY)).toMatch(/Brevo/);
   });
 
   it("are pages of their own, reachable from the footer on every screen", async () => {
@@ -356,10 +356,6 @@ describe("Signing in stays on our site", () => {
     expect(parseLocation("/sign-in/", "#/sso-callback").name).toBe("signin");
     expect(parseLocation("/sign-up", "#/continue").name).toBe("signup");
     expect(parseLocation("/", "#/me").name).toBe("me");
-  });
-  it("points Clerk at those pages, never at Clerk's hosted ones", async () => {
-    const { CLERK_ROUTES } = await import("../src/lib/config");
-    expect(CLERK_ROUTES).toEqual({ signInUrl: "/sign-in", signUpUrl: "/sign-up", after: "/" });
   });
   it("shows a clear message where sign-in is not set up", async () => {
     await visit("/sign-in");

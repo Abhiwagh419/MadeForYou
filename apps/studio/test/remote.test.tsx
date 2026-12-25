@@ -33,7 +33,7 @@ let host: HTMLElement | null = null;
 beforeEach(() => {
   authRetry.delayMs = 10;
   vi.stubEnv("VITE_REMOTE", "1");
-  vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", "");
+  vi.stubEnv("VITE_DEV_LOGIN", "1");
   env = makeEnv();
   wire = [];
   const app = createApp();

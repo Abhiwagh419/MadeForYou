@@ -39,7 +39,7 @@ let host: HTMLElement | null = null;
 beforeEach(() => {
   authRetry.delayMs = 10;
   vi.stubEnv("VITE_REMOTE", "1");
-  vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", "");
+  vi.stubEnv("VITE_DEV_LOGIN", "1");
   env = makeEnv();
   const app = createApp();
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => app.request(typeof input === "string" ? input : (input as Request).url, init, env)) as typeof fetch;

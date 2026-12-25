@@ -45,7 +45,7 @@ export const PRIVACY: Legal = {
   sections: [
     { h: "1. Who is responsible", p: [`${who}. Questions, requests and complaints about privacy: ${mail}.`] },
     { h: "2. What we keep, and why", ul: [
-      "Your account. You sign in through Clerk, our sign-in service. We keep an ID for you. Clerk keeps your email and login details. We ask Clerk for your email only to send you notices you would expect, such as “your page ends soon”.",
+      "Your account. You sign in with Google or with a code sent to your email. We keep your email address and an ID for you. We never see a password. We use your email to sign you in and to send notices you would expect, such as “your page ends soon”.",
       "Your pages. The words, photos, voice notes, dates, music and video links, and settings you add, so that your page can open for the people you share it with. A page password is kept only in scrambled form.",
       "Messages from visitors. If you add a wishes wall, reply box or RSVP, visitors can send a name, a message, an answer, the number of guests and a note. If a guest asks for an event reminder, they can also add an email address. You, the page owner, can see these.",
       "Emails you send. The address you send to, their name, your name, your note and the send time, so that we can send it and honour a request to stop.",
@@ -56,13 +56,13 @@ export const PRIVACY: Legal = {
     { h: "3. Who can see your pages", p: ["A page can be opened by anyone who has its link, unless you made it private or added a password or a lock. We do not publish a list of pages. Remember that people you share a link with can pass it on, so do not put on a page what you would not want a person with the link to see."] },
     { h: "4. Other companies that help us", ul: [
       "Cloudflare hosts the website and keeps the database and the files. Their servers may be outside India.",
-      "Clerk handles signing in.",
+      "Google handles Google sign-in, and Brevo delivers our emails.",
       "Brevo sends emails when you or a guest ask for one. It receives the address and the message.",
       "Cloudflare Turnstile checks that a visitor is a real person before a guest message or a report is sent. It looks at the visitor's browser and internet address to decide.",
       "The lettering is served from MadeForYou itself, so a visitor's browser does not ask Google or anyone else for fonts.",
       "If a page includes a YouTube, Vimeo, Spotify or OpenStreetMap item, the visitor's browser connects to that company when it loads. We use YouTube's privacy-enhanced mode.",
     ] },
-    { h: "5. Cookies and your device", p: ["We use no advertising or tracking cookies and no analytics. Your browser keeps your drafts and photos on your device so you can work before signing in, and Clerk keeps the cookies needed to stay signed in."] },
+    { h: "5. Cookies and your device", p: ["We use no advertising or tracking cookies and no analytics. Your browser keeps your drafts and photos on your device so you can work before signing in, and your browser also stores your sign-in so you stay signed in."] },
     { h: "6. How long we keep things", ul: [
       "Until you delete them. A page you delete is removed for good within 30 days, together with photos that no page uses any more.",
       "If you delete your account, we remove your pages, photos, visitor messages, scheduled emails and templates straight away.",

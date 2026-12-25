@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, decodeJwt, jwtVerify } from "jose";
 import type { Deps, Env } from "./types";
+import { verifySession } from "./signin";
 
 const JWKS_SUFFIX = "/.well-known/jwks.json";
 
@@ -67,6 +68,7 @@ export async function diagnose(header: string | undefined, env: Env, deps: Deps)
     if (!out.ok) out.problem = "Test logins are switched off on this server. Add your Clerk publishable key to the build (.env.production), deploy again, and sign in with Clerk.";
     return out;
   }
+  out.serverConfigured ||= deps.verify === verifySession;
   if (!out.serverConfigured) {
     out.problem = "The server has no sign-in settings. Set CLERK_ISSUER (and CLERK_JWKS_URL), then deploy again: secrets only reach a new deployment.";
     return out;

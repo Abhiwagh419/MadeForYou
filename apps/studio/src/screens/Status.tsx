@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BRAND } from "@madeforyou/ui";
 import { apiRaw } from "../lib/api";
 import { useSession } from "../lib/auth";
-import { authMode, clerkKey, isRemote } from "../lib/config";
+import { authMode, googleClientId, isRemote } from "../lib/config";
 import { syncAll, type SyncReport } from "../lib/sync";
 import { getState } from "../state/store";
 import { Button } from "../ui/Button";
@@ -34,8 +34,8 @@ export function Status() {
     });
     out.push({
       label: "Sign-in",
-      state: authMode() === "clerk" ? "ok" : authMode() === "dev" ? "info" : "info",
-      value: authMode() === "clerk" ? `Clerk (${clerkKey().slice(0, 11)}…)` : authMode() === "dev" ? "Test login (no Clerk key in this build)" : "Not used",
+      state: authMode() === "own" ? "ok" : authMode() === "dev" ? "info" : "info",
+      value: authMode() === "own" ? `Own sign-in (${googleClientId() ? "Google and email" : "email only"})` : authMode() === "dev" ? "Test login" : "Not used",
     });
     out.push({ label: "You", state: session.userId ? "ok" : "info", value: session.userId ? `Signed in${session.label ? ` as ${session.label}` : ""}` : "Not signed in" });
     out.push({ label: "Pages on this device", state: "info", value: `${local.length} (${local.filter((p) => p.status === "published").length} published)` });
@@ -59,8 +59,8 @@ export function Status() {
           out.push({ label: "Signing secret", state: "bad", value: "Too short", hint: "SESSION_SECRET should be at least 24 random characters. A short one makes password pages and private photos easier to break. Set a new long one and deploy again." });
         }
         if (d.data?.configuredIssuer || d.data?.tokenIssuer) {
-          out.push({ label: "Clerk address on the server", state: "info", value: d.data.configuredIssuer ?? "not set" });
-          out.push({ label: "Clerk address in your login", state: "info", value: d.data.tokenIssuer ?? "unknown" });
+          out.push({ label: "Sign-in issuer on the server", state: "info", value: d.data.configuredIssuer ?? "not set" });
+          out.push({ label: "Issuer in your login", state: "info", value: d.data.tokenIssuer ?? "unknown" });
         }
         const mine = await apiRaw<{ pages: { id: string; status: string }[] }>("/me/pages");
         out.push({

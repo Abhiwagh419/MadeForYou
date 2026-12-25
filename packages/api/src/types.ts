@@ -29,6 +29,7 @@ export interface Env {
   CLERK_ISSUER?: string;
   ALLOW_DEV_AUTH?: string;
   ADMIN_TOKEN?: string;
+  GOOGLE_CLIENT_ID?: string;
   ALLOWED_ORIGIN?: string;
   TURNSTILE_SECRET?: string;
   BREVO_API_KEY?: string;

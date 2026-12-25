@@ -1,11 +1,12 @@
-import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { setTokenGetter } from "./api";
 import { authMode } from "./config";
+import SignIn, { type Login } from "./SignIn";
 import { Button } from "../ui/Button";
 import { Sheet } from "../ui/Controls";
 
 export interface Session {
-  mode: "none" | "dev" | "clerk";
+  mode: "none" | "dev" | "own";
   ready: boolean;
   userId: string | null;
   label: string;
@@ -17,7 +18,6 @@ const NONE: Session = { mode: "none", ready: true, userId: null, label: "", sign
 const Ctx = createContext<Session>(NONE);
 export const useSession = () => useContext(Ctx);
 
-const ClerkBridge = lazy(() => import("./ClerkBridge"));
 
 const DEV_KEY = "mfy:dev-user";
 
@@ -50,7 +50,7 @@ function DevAuth({ children }: { children: ReactNode }) {
     <Ctx.Provider value={value}>
       {children}
       <Sheet open={open} onClose={() => setOpen(false)} title="Sign in (development)">
-        <p className="muted">Real sign-in with Google or email turns on when you add a Clerk key. For now, pick any name to test with.</p>
+        <p className="muted">Real sign-in with Google or email turns on in the normal build. For now, pick any name to test with.</p>
         <input className="in" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="a name, like abhi" aria-label="Test name" onKeyDown={(e) => e.key === "Enter" && submit()} style={{ margin: "1rem 0" }} />
         <Button onClick={submit} disabled={draft.length < 3}>Continue</Button>
       </Sheet>
@@ -58,25 +58,35 @@ function DevAuth({ children }: { children: ReactNode }) {
   );
 }
 
-function ClerkAuth({ children }: { children: ReactNode }) {
+const SESSION_KEY = "mfy:session";
+const load = (): Login | null => {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null"); } catch { return null; }
+};
+
+export function saveLogin(l: Login | null) {
+  try { l ? localStorage.setItem(SESSION_KEY, JSON.stringify(l)) : localStorage.removeItem(SESSION_KEY); } catch {}
+  window.dispatchEvent(new Event("mfy:session"));
+}
+
+function OwnAuth({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [b, setB] = useState<{ ready: boolean; userId: string | null; label: string; getToken: () => Promise<string | null>; signOut: () => void }>({
-    ready: false, userId: null, label: "", getToken: async () => null, signOut: () => {},
-  });
-  const onState = useCallback((s: typeof b) => {
-    setTokenGetter(s.getToken);
-    setB(s);
+  const [login, setLogin] = useState(load);
+  setTokenGetter(async () => load()?.token ?? null);
+  useEffect(() => {
+    const sync = () => { setLogin(load()); setOpen(false); };
+    window.addEventListener("mfy:session", sync);
+    return () => window.removeEventListener("mfy:session", sync);
   }, []);
   const value = useMemo<Session>(
-    () => ({ mode: "clerk", ready: b.ready, userId: b.userId, label: b.label, signIn: () => setOpen(true), signOut: b.signOut }),
-    [b, setOpen],
+    () => ({ mode: "own", ready: true, userId: login?.userId ?? null, label: login?.email ?? "", signIn: () => setOpen(true), signOut: () => saveLogin(null) }),
+    [login],
   );
   return (
     <Ctx.Provider value={value}>
-      <Suspense fallback={null}>
-        <ClerkBridge onState={onState} open={open} onClose={() => setOpen(false)} />
-      </Suspense>
       {children}
+      <Sheet open={open} onClose={() => setOpen(false)} title="Sign in to MadeForYou">
+        <SignIn onDone={saveLogin} />
+      </Sheet>
     </Ctx.Provider>
   );
 }
@@ -84,6 +94,6 @@ function ClerkAuth({ children }: { children: ReactNode }) {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const mode = authMode();
   if (mode === "dev") return <DevAuth>{children}</DevAuth>;
-  if (mode === "clerk") return <ClerkAuth>{children}</ClerkAuth>;
+  if (mode === "own") return <OwnAuth>{children}</OwnAuth>;
   return <Ctx.Provider value={NONE}>{children}</Ctx.Provider>;
 }

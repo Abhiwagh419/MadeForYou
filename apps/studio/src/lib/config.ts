@@ -1,7 +1,7 @@
 export const isRemote = () => import.meta.env.VITE_REMOTE === "1";
-export const clerkKey = () => (import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined) ?? "";
-export type AuthMode = "none" | "dev" | "clerk";
-export const authMode = (): AuthMode => (!isRemote() ? "none" : clerkKey() ? "clerk" : "dev");
+export const googleClientId = () => ((import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? "").trim();
+export type AuthMode = "none" | "dev" | "own";
+export const authMode = (): AuthMode => (!isRemote() ? "none" : import.meta.env.VITE_DEV_LOGIN === "1" ? "dev" : "own");
 export const apiBase = () => `${(import.meta.env.VITE_API_URL as string | undefined) ?? ""}/api`;
 
 export const supportUpi = (): string => {
@@ -10,8 +10,6 @@ export const supportUpi = (): string => {
   if (/^(\+?91)?\d{10}@/.test(v)) return "";
   return v;
 };
-
-export const CLERK_ROUTES = { signInUrl: "/sign-in", signUpUrl: "/sign-up", after: "/" } as const;
 
 export const turnstileSiteKey = (): string => {
   const v = ((import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) ?? "").trim();
