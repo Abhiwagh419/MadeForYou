@@ -25,7 +25,7 @@ export function guidedQuestions(content: Content): GuidedQuestion[] {
         blockType: block.type,
         field,
         kind: fdef.kind,
-        prompt: fdef.prompt ?? `Fill in "${field}"`,
+        prompt: block.asks?.[field] ?? fdef.prompt ?? `Fill in "${field}"`,
         required: !!fdef.required,
         tier: fdef.required ? "essential" : "richer",
       });

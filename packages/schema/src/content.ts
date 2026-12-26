@@ -51,6 +51,8 @@ export const BlockSchema = z.object({
   ph: z.array(z.string()).default([]),
   style: StyleSchema.prefault({}),
   visible: z.boolean().default(true),
+  /** Template's own wording for the guided questions, by field name. */
+  asks: z.record(z.string(), z.string().max(160)).optional(),
   i18n: z.record(z.string(), z.record(z.string(), z.string().max(5000))).optional(),
 });
 

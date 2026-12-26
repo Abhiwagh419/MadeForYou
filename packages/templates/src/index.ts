@@ -5,6 +5,7 @@ import { built } from "./library";
 import { festivals } from "./festivals";
 import { moments } from "./moments";
 import { trending } from "./trending";
+import { personalise } from "./asks";
 
 export * from "./occasions";
 export * from "./search";
@@ -20,7 +21,7 @@ const fromJson: Template[] = RAW.map((raw) => {
   return r.template;
 });
 
-export const templates: Template[] = [...fromJson, ...built, ...festivals, ...moments, ...trending];
+export const templates: Template[] = [...fromJson, ...built, ...festivals, ...moments, ...trending].map(personalise);
 
 export const isTrending = (t: Template) => t.meta.tags.includes("trending");
 

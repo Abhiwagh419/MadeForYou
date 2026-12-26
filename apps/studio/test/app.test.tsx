@@ -90,7 +90,7 @@ describe("screens render and work", () => {
     await act(async () => root!.unmount());
     host!.remove();
     await visit(window.location.hash);
-    expect(text()).toContain("Who is this made for?");
+    expect(text()).toContain("What do you call her at home?");
     const next = button("Next") as HTMLButtonElement;
     expect(next.disabled).toBe(true);
     await type(q('input[aria-label="Recipient"]') as HTMLInputElement, "Priya");
@@ -99,7 +99,7 @@ describe("screens render and work", () => {
     expect(page.content.blocks[0]!.fields.recipient).toBe("Priya");
     expect(page.content.blocks[0]!.ph).not.toContain("recipient");
     await click(button("Next"));
-    expect(text()).toContain("Write your letter");
+    expect(text()).toContain("What did she do for you that you never thanked her for?");
   });
 
   it("editor: lists blocks, edits a field, adds a block, undoes", async () => {
