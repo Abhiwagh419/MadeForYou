@@ -68,7 +68,19 @@ export async function diagnose(header: string | undefined, env: Env, deps: Deps)
     if (!out.ok) out.problem = "Test logins are switched off on this server. Add your Clerk publishable key to the build (.env.production), deploy again, and sign in with Clerk.";
     return out;
   }
-  out.serverConfigured ||= deps.verify === verifySession;
+  // The app's own sessions are not Clerk tokens, so they are checked directly.
+  if (deps.verify === verifySession) {
+    out.serverConfigured = true;
+    out.configuredIssuer = null;
+    try {
+      if (!token) throw new Error("The browser did not send a login. Sign out and sign in again.");
+      await deps.verify(token, env);
+      out.ok = true;
+    } catch (e) {
+      out.problem = (e as Error).message;
+    }
+    return out;
+  }
   if (!out.serverConfigured) {
     out.problem = "The server has no sign-in settings. Set CLERK_ISSUER (and CLERK_JWKS_URL), then deploy again: secrets only reach a new deployment.";
     return out;

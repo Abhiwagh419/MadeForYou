@@ -53,7 +53,7 @@ describe("/api/diag explains a rejected login", () => {
     const { privateKey } = await generateKeyPair("RS256");
     const expired = await new SignJWT({}).setProtectedHeader({ alg: "RS256" }).setSubject("u").setIssuer("https://clerk.test").setExpirationTime("1s").sign(privateKey);
     const env = makeEnv({ CLERK_ISSUER: "https://clerk.test" });
-    const bad = await diag(env, "not-a-token");
+    const bad = await diag(env, "not-a-token", { verify: async () => ({ sub: "u" }) });
     expect(bad.problem).toMatch(/not a valid token/);
     const d = await diag(env, expired, { verify: async () => { throw Object.assign(new Error("exp"), { code: "ERR_JWT_EXPIRED" }); } });
     expect(d.problem).toMatch(/expired/);

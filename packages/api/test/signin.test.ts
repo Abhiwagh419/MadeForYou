@@ -43,3 +43,13 @@ describe("the code email", () => {
     expect(sent!.textContent).toContain(`Your sign-in code: ${code}`);
   });
 });
+
+describe("the status page login check", () => {
+  it("accepts a real session and does not mention Clerk", async () => {
+    const e = env();
+    const code = await loginCode(SECRET, "me@x.com", Math.floor(NOW / 600_000));
+    const { token } = (await (await post(e, "/auth/verify", { email: "me@x.com", code })).json()) as { token: string };
+    const d = await (await app.request("/api/diag", { headers: { authorization: `Bearer ${token}` } }, { ...e, CLERK_ISSUER: "https://old.clerk.accounts.dev" })).json();
+    expect(d).toMatchObject({ ok: true, configuredIssuer: null, problem: null });
+  });
+});
