@@ -9,7 +9,7 @@ export const SettingsSchema = z
   .object({
     opening: z
       .object({
-        kind: z.enum(["none", "envelope", "giftbox", "curtain", "diary"]).default("none"),
+        kind: z.enum(["none", "envelope", "giftbox", "curtain", "diary", "heart"]).default("none"),
         text: z.string().max(60).optional(),
       })
       .prefault({}),

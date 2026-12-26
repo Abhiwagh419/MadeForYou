@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type FormEvent, type ReactElement } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactElement } from "react";
 import type { AudioRef, Block, Geo } from "@madeforyou/schema";
 import { useFields, useRender } from "./context";
 import { label } from "./labels";
@@ -218,4 +218,35 @@ export function MapBlock({ block }: P) {
   );
 }
 
-export const SOCIAL: Record<string, (p: P) => ReactElement> = { wishes: Wishes, replyBox: ReplyBox, rsvp: Rsvp, voiceNote: VoiceNote, map: MapBlock };
+/** Starts when the page opens. Phones that block sound start it on the first touch instead. */
+export function Song({ block }: P) {
+  const x = useFields(block);
+  const ref = x.raw("audio") as AudioRef | null;
+  const url = ref ? x.url(ref) : undefined;
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const a = audio.current;
+    if (!a || !url) return;
+    const start = (e?: Event) => {
+      if ((e?.target as Element | null)?.closest?.(".mfy-song")) return;
+      try { void a.play()?.then(stop, () => {}); } catch {}
+    };
+    const stop = () => ["pointerup", "keydown"].forEach((n) => document.removeEventListener(n, start));
+    ["pointerup", "keydown"].forEach((n) => document.addEventListener(n, start));
+    start();
+    return () => { stop(); a.pause?.(); };
+  }, [url]);
+  if (!url) return <></>;
+  return (
+    <div className="mfy-song">
+      <audio ref={audio} src={url} loop preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <button type="button" data-playing={playing} aria-label={playing ? "Pause the song" : "Play the song"} onClick={() => (playing ? audio.current?.pause() : void audio.current?.play())}>
+        <span aria-hidden="true">{playing ? "♫" : "▶"}</span>
+      </button>
+      <span>{String(x.raw("title") || "Our song")}</span>
+    </div>
+  );
+}
+
+export const SOCIAL: Record<string, (p: P) => ReactElement> = { wishes: Wishes, replyBox: ReplyBox, rsvp: Rsvp, voiceNote: VoiceNote, map: MapBlock, song: Song };

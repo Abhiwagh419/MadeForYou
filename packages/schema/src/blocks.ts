@@ -364,6 +364,14 @@ export const voiceNote: BlockDef = {
   },
 };
 
+export const song: BlockDef = {
+  type: "song", version: 1, category: "memories", label: "Background song",
+  fields: {
+    title: f.text(80, { personal: true, guided: true, prompt: "Which song is it?", placeholder: "Our song" }),
+    audio: f.audio({ personal: true, guided: true, required: true, prompt: "Add the song that plays when they open the page" }),
+  },
+};
+
 export const map: BlockDef = {
   type: "map", version: 1, category: "utility", label: "Place on a map",
   fields: {

@@ -4,6 +4,48 @@ import { cover, list, sign } from "./parts";
 
 export const moments: Template[] = [
   tpl({
+    id: "birthday-gift-surprise", abbr: "bgift", title: "Birthday gift box",
+    occasions: ["birthday"], relationships: ["friend", "partner"], moods: ["emotional"],
+    tags: ["birthday", "song", "birthday gift box"],
+    theme: "marigold-sun", opening: "Open your present", openingKind: "giftbox", ambience: "confetti", tap: "hearts",
+    blocks: [
+      cover("Happy birthday", "You", "Another year of you"),
+      block("song", { style: { anim: "none" }, fields: { title: "Our song" } }),
+      block("reasons", { style: { anim: "fade-up" } }),
+      block("gallery", { style: { anim: "zoom" } }),
+      block("letter", { style: { bg: "soft", anim: "fade-up" } }),
+      sign("Always yours,"),
+    ],
+  }),
+  tpl({
+    id: "anniversary-curtain", abbr: "acurt", title: "Our story on stage",
+    occasions: ["anniversary"], relationships: ["partner"], moods: ["emotional"],
+    tags: ["anniversary", "song", "our story on stage"],
+    theme: "rose-garden", opening: "The show begins", openingKind: "curtain", ambience: "petals", tap: "hearts",
+    blocks: [
+      cover("Our story", "You", "Every scene with you"),
+      block("song", { style: { anim: "none" }, fields: { title: "Our song" } }),
+      block("timeline", { style: { anim: "fade-up" } }),
+      block("gallery", { style: { anim: "zoom" } }),
+      block("letter", { style: { bg: "soft", anim: "fade-up" } }),
+      sign("Always yours,"),
+    ],
+  }),
+  tpl({
+    id: "miss-you-diary", abbr: "mdiar", title: "From my diary",
+    occasions: ["miss-you"], relationships: ["partner", "friend"], moods: ["emotional"],
+    tags: ["miss-you", "song", "from my diary"],
+    theme: "rose-garden", opening: "Read my diary", openingKind: "diary", ambience: "stars", tap: "hearts",
+    blocks: [
+      cover("I miss you", "You", "Things I wrote down for you"),
+      block("song", { style: { anim: "none" }, fields: { title: "Our song" } }),
+      block("daysTogether", { style: { anim: "zoom" } }),
+      block("gallery", { style: { anim: "zoom" } }),
+      block("letter", { style: { bg: "soft", anim: "fade-up" } }),
+      sign("Always yours,"),
+    ],
+  }),
+  tpl({
     id: "housewarming-invite", abbr: "hwarm", title: "Housewarming invite", titleHi: "गृह प्रवेश का निमंत्रण",
     occasions: ["housewarming"], relationships: ["family", "friend"], moods: ["festive", "emotional"],
     tags: ["housewarming", "griha pravesh", "new home", "new house", "invite", "invitation", "puja"],

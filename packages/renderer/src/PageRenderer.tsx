@@ -44,7 +44,7 @@ export function PageRenderer({ content, lang, resolveAsset = noAssets, skipOpeni
         style={themeToCssVars(settings.theme.preset) as CSSProperties}
       >
         {!opened ? (
-          <Opening text={settings.opening.text || "Tap to open"} onOpen={() => setOpened(true)} />
+          <Opening kind={settings.opening.kind === "none" ? "envelope" : settings.opening.kind} text={settings.opening.text || "Tap to open"} onOpen={() => setOpened(true)} />
         ) : (
           <>
             {!isStatic && <Ambience kind={settings.ambience.kind} intensity={settings.ambience.intensity} />}

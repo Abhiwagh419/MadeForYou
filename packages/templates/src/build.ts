@@ -23,7 +23,7 @@ export interface TemplateSpec {
   tags?: string[];
   theme: string;
   opening?: string | null;
-  openingKind?: "envelope" | "giftbox" | "curtain" | "diary";
+  openingKind?: "envelope" | "giftbox" | "curtain" | "diary" | "heart";
   ambience?: Settings["ambience"]["kind"];
   tap?: Settings["tap"];
   blocks: BlockSpec[];

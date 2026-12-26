@@ -378,7 +378,7 @@ describe("guest messages", () => {
 
 describe("26 blocks", () => {
   it("the whole planned set exists and validates", () => {
-    expect(Object.keys(registry)).toHaveLength(26);
+    expect(Object.keys(registry)).toHaveLength(27);
     expect(validateContent({ ...starterSkeleton(), blocks: Object.keys(registry).map((t) => createBlock(t)) }).ok).toBe(true);
   });
   it("accepts a voice note and a place only in their exact shapes", () => {
