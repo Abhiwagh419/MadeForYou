@@ -105,8 +105,9 @@ export function DesignPanel({ content, dispatch }: { content: Content; dispatch:
       </Field>
 
       <Field label="Opening screen" hint="The visitor taps to open. That tap also lets music start on phones.">
-        <Segmented value={s.opening.kind === "none" ? "none" : "envelope"} onChange={(v) => set({ opening: { ...s.opening, kind: v === "none" ? "none" : "envelope" } })}
-          options={[{ value: "none", label: "None" }, { value: "envelope", label: "Envelope" }]} />
+        <select className="in in-sm" aria-label="Opening style" value={s.opening.kind} onChange={(e) => set({ opening: { ...s.opening, kind: e.target.value as typeof s.opening.kind } })}>
+          {([["none", "None"], ["envelope", "Envelope"], ["giftbox", "Gift box"], ["curtain", "Curtains"], ["diary", "Diary"], ["heart", "Beating heart"]] as const).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+        </select>
         {s.opening.kind !== "none" && (
           <input className="in in-sm" style={{ marginTop: 8 }} value={s.opening.text ?? ""} maxLength={60} placeholder="Tap to open"
             onChange={(e) => set({ opening: { ...s.opening, text: e.target.value } })} aria-label="Opening screen text" />
