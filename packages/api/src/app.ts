@@ -9,6 +9,7 @@ import { mountSignIn, verifySession } from "./signin";
 import { hashIp, hashPassword, randomHex, readToken, signToken, timingSafeEqual } from "./crypto";
 import { DAILY_CAP, blockEmail, contactAddress, deliverOne, escHtml, isBlocked, mailConfig, nextEvent, notifyDecision, notifyOwnerReported, notifyReport, readUnsub, remindersOn, runTick } from "./mail";
 import { eraseUser, purgeOld } from "./safety";
+import { extraStores, hasRoom, readPhoto, savePhoto, sizeOf } from "./photos";
 import { sniffMedia } from "./sniff";
 import type { Deps, Env } from "./types";
 
@@ -47,27 +48,19 @@ async function putFile(env: Env, id: string, buf: ArrayBuffer, type: string): Pr
     await env.FILES.put(`a/${id}`, buf, { httpMetadata: { contentType: type } });
     return;
   }
-  await env.DB.prepare("INSERT INTO asset_blobs (id, data) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data").bind(id, buf).run();
+  await savePhoto(env, id, buf);
 }
 async function getFile(env: Env, id: string): Promise<Uint8Array | null> {
   if (env.FILES) {
     const o = await env.FILES.get(`a/${id}`);
     return o ? new Uint8Array(await o.arrayBuffer()) : null;
   }
-  const row = await env.DB.prepare("SELECT data FROM asset_blobs WHERE id = ?").bind(id).first<{ data: ArrayLike<number> }>();
-  return row ? new Uint8Array(row.data) : null;
+  return readPhoto(env, id);
 }
 
 // How big the database is right now, in bytes, or null where the host does not say.
 // Used only when photos live in the database (no R2), to pause new photos before the free 500 MB runs out.
-async function databaseBytes(env: Env): Promise<number | null> {
-  try {
-    const r = await env.DB.prepare("SELECT 1 AS size_probe").run();
-    return typeof r.meta?.size_after === "number" ? r.meta.size_after : null;
-  } catch {
-    return null;
-  }
-}
+const databaseBytes = (env: Env) => sizeOf(env.DB);
 
 class HttpError extends Error {
   constructor(public status: number, message: string, public extra?: Record<string, unknown>) {
@@ -353,8 +346,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
     const existing = await c.env.DB.prepare("SELECT owner_id, bytes FROM assets WHERE id = ?").bind(id).first<{ owner_id: string; bytes: number }>();
     if (existing && existing.owner_id !== userId) throw new HttpError(409, "That photo id is taken");
     if (!existing && !c.env.FILES) {
-      const size = await databaseBytes(c.env);
-      if (size !== null && size > LIMITS.databaseSoftBytes) throw new HttpError(503, "Photo space on MadeForYou is full for now, so new photos are paused. Your page text still saves. Please try again in a few days.");
+      if (!(await hasRoom(c.env))) throw new HttpError(503, "Photo space on MadeForYou is full for now, so new photos are paused. Your page text still saves. Please try again in a few days.");
     }
     const used = await c.env.DB.prepare("SELECT COALESCE(SUM(bytes), 0) AS n FROM assets WHERE owner_id = ?").bind(userId).first<{ n: number }>();
     if ((used?.n ?? 0) - (existing?.bytes ?? 0) + buf.byteLength > LIMITS.userBytes) throw new HttpError(413, "You have used all your free photo space. Delete some pages to free it up.");
@@ -778,7 +770,8 @@ export function createApp(overrides: Partial<Deps> = {}) {
       photoMegabytes: Math.round((await one("SELECT COALESCE(SUM(bytes), 0) AS n FROM assets")) / 1024 / 1024 * 10) / 10,
       storage: c.env.FILES ? "r2" : "database (free limit 500 MB in total)",
       databaseMegabytes: await databaseBytes(c.env).then((n) => (n === null ? null : Math.round(n / 1024 / 1024 * 10) / 10)),
-      photosPaused: c.env.FILES ? false : await databaseBytes(c.env).then((n) => n !== null && n > LIMITS.databaseSoftBytes),
+      photoStoreMegabytes: await Promise.all(extraStores(c.env).map((d) => sizeOf(d).then((n) => (n === null ? null : Math.round(n / 1048576))))),
+      photosPaused: c.env.FILES ? false : !(await hasRoom(c.env)),
     });
   });
   app.get("/admin/reports", async (c) => {

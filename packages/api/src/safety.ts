@@ -1,3 +1,4 @@
+import { removePhotos } from "./photos";
 import type { Env } from "./types";
 
 export const KEEP_DELETED_DAYS = 30;
@@ -6,7 +7,9 @@ const DAY = 86_400_000;
 const iso = (ms: number) => new Date(ms).toISOString();
 
 async function dropFiles(env: Env, ids: string[]) {
-  if (!env.FILES || !ids.length) return;
+  if (!ids.length) return;
+  await removePhotos(env, ids);
+  if (!env.FILES) return;
   for (let i = 0; i < ids.length; i += 100) {
     try {
       await env.FILES.delete(ids.slice(i, i + 100).map((id) => `a/${id}`));

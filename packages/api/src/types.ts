@@ -24,6 +24,15 @@ export interface R2Like {
 export interface Env {
   DB: D1Like;
   FILES?: R2Like;
+  PHOTOS?: D1Like;
+  PHOTOS2?: D1Like;
+  PHOTOS3?: D1Like;
+  PHOTOS4?: D1Like;
+  PHOTOS5?: D1Like;
+  PHOTOS6?: D1Like;
+  PHOTOS7?: D1Like;
+  PHOTOS8?: D1Like;
+  PHOTOS9?: D1Like;
   SESSION_SECRET: string;
   CLERK_JWKS_URL?: string;
   CLERK_ISSUER?: string;

@@ -8,6 +8,51 @@ database_name = "madeforyou"
 database_id = "ce081e99-00ce-4972-a170-35210740392d"
 migrations_dir = "../../packages/api/migrations"
 
+[[d1_databases]]
+binding = "PHOTOS"
+database_name = "madeforyou-photos"
+database_id = "00b70457-df2b-40aa-9e24-9dd1423c703a"
+
+[[d1_databases]]
+binding = "PHOTOS2"
+database_name = "madeforyou-photos-2"
+database_id = "12b69e3b-0d78-4c20-a016-bb384978e2f0"
+
+[[d1_databases]]
+binding = "PHOTOS3"
+database_name = "madeforyou-photos-3"
+database_id = "f255b31f-e5c2-477a-a2d0-43bf12725e45"
+
+[[d1_databases]]
+binding = "PHOTOS4"
+database_name = "madeforyou-photos-4"
+database_id = "99537879-8367-460b-b628-d6f1639d9df1"
+
+[[d1_databases]]
+binding = "PHOTOS5"
+database_name = "madeforyou-photos-5"
+database_id = "797651bc-b05d-46fd-bdb8-0bf54bf7e165"
+
+[[d1_databases]]
+binding = "PHOTOS6"
+database_name = "madeforyou-photos-6"
+database_id = "653b4dbf-73ec-4d92-960b-eaac599dee01"
+
+[[d1_databases]]
+binding = "PHOTOS7"
+database_name = "madeforyou-photos-7"
+database_id = "28039daa-e526-49fb-88b3-05c1192fac8b"
+
+[[d1_databases]]
+binding = "PHOTOS8"
+database_name = "madeforyou-photos-8"
+database_id = "91bee27a-2e76-48b0-a17e-3ef7ee923b2d"
+
+[[d1_databases]]
+binding = "PHOTOS9"
+database_name = "madeforyou-photos-9"
+database_id = "d6d418f2-27e7-42d6-a4b6-76a8c2c89cff"
+
 [vars]
 ALLOW_DEV_AUTH = "0"
 
