@@ -16,3 +16,15 @@ createRoot(document.getElementById("root")!).render(
 );
 
 installEffects();
+
+// After a new deployment an open tab still asks for the old files, which are gone. Reload once to get the new ones.
+window.addEventListener("vite:preloadError", (e) => {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem("mfy:reloaded") ?? 0) < 10_000) return;
+    sessionStorage.setItem("mfy:reloaded", String(Date.now()));
+  } catch {
+    return;
+  }
+  e.preventDefault();
+  window.location.reload();
+});
