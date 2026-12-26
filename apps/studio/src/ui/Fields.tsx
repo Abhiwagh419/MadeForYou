@@ -1,3 +1,4 @@
+import { saveAudio } from "../lib/assets";
 import { useRef, useState, type ReactNode } from "react";
 import { defaultValue, isSafeLink, normalizeLink, parseGeo, parseVideoUrl, type AssetRef, type AudioRef, type FieldDef, type Geo, type VideoRef } from "@madeforyou/schema";
 import { checkImageFile, saveCropped, saveImage, useAssetUrl } from "../lib/assets";
@@ -303,7 +304,7 @@ export function FieldInput({
     case "embed":
       return <Field label={large ? undefined : label}><EmbedInput large={large} value={value as VideoRef | null} onChange={onChange} /></Field>;
     case "audio":
-      return <Field label={large ? undefined : label} hint="Up to a minute. Hold the phone close and speak slowly."><VoiceRecorder large={large} value={value as AudioRef | null} onChange={onChange} /></Field>;
+      return <Field label={large ? undefined : label} hint="Up to a minute. Hold the phone close and speak slowly."><VoiceRecorder large={large} value={value as AudioRef | null} onChange={onChange} /><SongUpload onChange={onChange} /></Field>;
     case "geo":
       return <Field label={large ? undefined : label}><GeoInput large={large} value={value as Geo | null} onChange={onChange} /></Field>;
     case "enum":
@@ -316,4 +317,20 @@ export function FieldInput({
     case "list":
       return <Field label={large ? undefined : label}><ListInput def={def} value={value} onChange={onChange} large={large} lock={lock} /></Field>;
   }
+}
+
+function SongUpload({ onChange }: { onChange: (v: AudioRef) => void }) {
+  const [note, setNote] = useState("");
+  return (
+    <label className="field-hint">
+      Or upload a song. MP3 works best; a long one is trimmed to its first 1.5 MB.
+      <input type="file" accept="audio/*,.mp3,.m4a,.ogg" onChange={async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        try { onChange(await saveAudio(file)); setNote("Song added."); } catch (err) { setNote((err as Error).message); }
+      }} />
+      {note && <span role="status">{note}</span>}
+    </label>
+  );
 }

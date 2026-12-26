@@ -115,6 +115,12 @@ export async function saveCropped(blob: Blob, ratio: number): Promise<AssetRef> 
 
 export async function saveAudio(blob: Blob): Promise<AssetRef> {
   if (!/^audio\//.test(blob.type)) throw new Error("Please choose an audio file");
+  if (blob.size > LIMITS.assetBytes && blob.type === "audio/mpeg") {
+    // An MP3 can be cut anywhere, so keep the start of the song. The cover art block is skipped first.
+    const h = new Uint8Array(await blob.slice(0, 10).arrayBuffer());
+    const skip = String.fromCharCode(h[0]!, h[1]!, h[2]!) === "ID3" ? 10 + ((h[6]! << 21) | (h[7]! << 14) | (h[8]! << 7) | h[9]!) : 0;
+    blob = blob.slice(skip, skip + LIMITS.assetBytes, "audio/mpeg");
+  }
   if (blob.size > LIMITS.assetBytes) throw new Error("That recording is too large. Keep it under a minute, or under 1.5 MB.");
   const id = uid("ast");
   await putBlob(id, blob);

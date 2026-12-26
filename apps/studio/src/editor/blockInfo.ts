@@ -22,6 +22,7 @@ export const BLOCK_INFO: Record<string, { icon: IconName; desc: string }> = {
   buttons: { icon: "link", desc: "WhatsApp, call, email or any link, as buttons" },
   divider: { icon: "minus", desc: "A decorative break between sections" },
   signature: { icon: "heart", desc: "Sign off with your name" },
+  song: { icon: "music", desc: "Upload a song that plays when the page opens" },
   voiceNote: { icon: "music", desc: "Record a message in your own voice, up to a minute" },
   map: { icon: "pin", desc: "A place on a map, such as where you met or the venue" },
   wishes: { icon: "sparkle", desc: "A wall where friends and family leave wishes, which you approve" },
