@@ -1,3 +1,4 @@
+import { installEffects } from "./lib/fx";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./fonts";
@@ -13,3 +14,5 @@ createRoot(document.getElementById("root")!).render(
     </AuthProvider>
   </StrictMode>,
 );
+
+installEffects();

@@ -28,9 +28,10 @@ export async function loginCode(secret: string, email: string, window: number) {
 interface Tools {
   throttle: (c: any, key: string, windowSec: number, max: number) => Promise<void>;
   ipOf: (c: any) => Promise<string>;
+  human: (c: any, token: unknown) => Promise<boolean>;
 }
 
-export function mountSignIn(app: Hono<any>, deps: Deps, { throttle, ipOf }: Tools) {
+export function mountSignIn(app: Hono<any>, deps: Deps, { throttle, ipOf, human }: Tools) {
   const body = async (c: Context<any>) => (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
   const emailOf = (v: unknown) => cleanEmail(typeof v === "string" ? v.trim().toLowerCase() : "");
 
@@ -45,9 +46,11 @@ export function mountSignIn(app: Hono<any>, deps: Deps, { throttle, ipOf }: Tool
 
   app.post("/auth/code", async (c) => {
     const env = c.env as Env;
-    const email = emailOf((await body(c)).email);
+    const b = await body(c);
+    const email = emailOf(b.email);
     if (!email) return c.json({ error: "Enter a valid email address" }, 400);
     if (!mailConfig(env)) return c.json({ error: "Email sign-in is not switched on" }, 503);
+    if (!(await human(c, b.turnstile))) return c.json({ error: "We could not confirm you are a person. Please try again." }, 403);
     await throttle(c, `code-ip:${await ipOf(c)}`, 3600, 8);
     await throttle(c, `code:${await sha(email)}`, 600, 3);
     await throttle(c, "code-all", 86_400, 150);

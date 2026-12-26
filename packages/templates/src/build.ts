@@ -29,6 +29,19 @@ export interface TemplateSpec {
   blocks: BlockSpec[];
 }
 
+/** Spreads templates over many looks. Each original theme only moves to looks that suit its mood. */
+const LOOKS: Record<string, string[]> = {
+  "rose-garden": ["rose-garden", "lavender-dream", "bubblegum", "ocean-breeze"],
+  "marigold-sun": ["marigold-sun", "mint-fresh", "bubblegum", "ocean-breeze"],
+  "midnight-stars": ["midnight-stars", "sunset-film", "forest-night"],
+};
+function pickTheme(id: string, base: string) {
+  const list = LOOKS[base] ?? [base];
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return list[h % list.length]!;
+}
+
 export function tpl(spec: TemplateSpec): Template {
   const hasHi = spec.blocks.some((b) => b.hi) || !!spec.titleHi;
   const languages = hasHi ? ["en", "hi"] : ["en"];
@@ -46,7 +59,7 @@ export function tpl(spec: TemplateSpec): Template {
 
   const settings = SettingsSchema.parse({
     opening: spec.opening ? { kind: spec.openingKind ?? "envelope", text: spec.opening } : { kind: "none" },
-    theme: { preset: spec.theme },
+    theme: { preset: pickTheme(spec.id, spec.theme) },
     ambience: { kind: spec.ambience ?? "none", intensity: "low" },
     tap: spec.tap ?? "none",
     languages: { default: "en", available: languages },

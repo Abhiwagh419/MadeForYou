@@ -1,3 +1,4 @@
+import type { PointerEvent } from "react";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import type { Block } from "@madeforyou/schema";
 import { useFields, useRender } from "./context";
@@ -51,7 +52,7 @@ export function TextBlock({ block }: P) {
       {heading && <h2 className={`mfy-h2 ${x.ph("heading")}`}>{heading}</h2>}
       <div className={`mfy-prose ${x.ph("body")}`}>
         {paragraphs(x.t("body")).map((p, i) => (
-          <p key={i} style={idx(i)}>{p}</p>
+          <p key={i} style={idx(i)}>{typeof p === "string" ? p.split(/(\s+)/).map((w, j) => (w.trim() ? <span key={j} className="mfy-w">{w}</span> : w)) : p}</p>
         ))}
       </div>
     </div>
@@ -60,8 +61,15 @@ export function TextBlock({ block }: P) {
 
 export function Letter({ block }: P) {
   const x = useFields(block);
+  const [hugs, setHugs] = useState(0);
+  const tilt = (e: PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--ty", `${((e.clientX - r.left) / (r.width || 1) - 0.5) * 7}deg`);
+    e.currentTarget.style.setProperty("--tx", `${(0.5 - (e.clientY - r.top) / (r.height || 1)) * 5}deg`);
+  };
+  const rest = (e: PointerEvent<HTMLElement>) => { e.currentTarget.style.setProperty("--tx", "0deg"); e.currentTarget.style.setProperty("--ty", "0deg"); };
   return (
-    <article className={`mfy-letter mfy-paper-${x.str("paper", "cream")}`}>
+    <article className={`mfy-letter mfy-paper-${x.str("paper", "cream")}`} onPointerMove={tilt} onPointerLeave={rest}>
       <p className={`mfy-salutation ${x.ph("salutation")}`}>{x.t("salutation")}</p>
       <div className={`mfy-letter-body ${x.ph("body")}`}>
         {paragraphs(x.t("body")).map((p, i) => (
@@ -69,6 +77,10 @@ export function Letter({ block }: P) {
         ))}
       </div>
       <p className={`mfy-closing ${x.ph("closing")}`}>{x.t("closing")}</p>
+      <button type="button" className="mfy-hug" onClick={() => setHugs((n) => n + 1)}>
+        {hugs ? `Hug sent ×${hugs}` : "Tap to send a hug"}
+        {hugs > 0 && <span key={hugs} aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ "--x": `${Math.cos(i * 0.63) * 110}px`, "--y": `${Math.sin(i * 0.63) * 90 - 40}px` } as CSSProperties}>♥</i>)}</span>}
+      </button>
     </article>
   );
 }

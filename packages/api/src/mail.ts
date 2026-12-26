@@ -155,17 +155,13 @@ export function deliveryEmail(o: { origin: string; page: PageLite; fromName: str
   if (o.page.password_hash) notes.push(`It is protected with a password. ${o.fromName} will tell you what it is.`);
   const end = o.page.expires_at ? Date.parse(o.page.expires_at) : NaN;
   if (!Number.isNaN(end)) notes.push(`It can be opened until ${fmtDate(end, true)}.`);
-  const r = render({
-    preheader: `${o.fromName} made a page just for you.`,
-    badge: { label: "A page for you", tone: "rose" },
-    heading: o.toName ? `Hi ${o.toName},` : "Hello,",
-    paragraphs: [`${o.fromName} made a little page just for you.`, "It is a few minutes of something personal. Open it on your phone whenever you are ready."],
-    quote: o.note ? { label: `A note from ${o.fromName}`, text: o.note } : undefined,
-    notes,
-    button: { label: "Open your page", url: pageUrl(o.origin, o.page) },
-    footer: `You got this because ${o.fromName} asked MadeForYou to send it to you. MadeForYou helps people make free personal pages.`,
-    unsubscribeUrl: o.unsubscribeUrl,
-  });
+  const url = pageUrl(o.origin, o.page);
+  const lines = [o.toName ? `Hi ${o.toName},` : "Hello,", `${o.fromName} made a page for you.`, ...(o.note ? [`"${o.note}"`] : []), ...notes];
+  const why = `${o.fromName} asked MadeForYou to send this to you.`;
+  const r = {
+    text: [...lines, `Open it here: ${url}`, why, `Stop emails like this: ${o.unsubscribeUrl}`].join("\n\n"),
+    html: `${lines.map((t) => `<p>${escHtml(t)}</p>`).join("")}<p><a href="${escHtml(url)}">Open your page</a></p><p style="color:#777;font-size:12px">${escHtml(why)} <a href="${escHtml(o.unsubscribeUrl ?? "")}">Stop these emails</a></p>`,
+  };
   return { subject: `${o.fromName} made a page for you`, ...r };
 }
 

@@ -57,9 +57,15 @@ importers:
       '@fontsource/dm-sans':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/dm-serif-display':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/fraunces':
         specifier: ^5.3.2
         version: 5.3.2
+      '@fontsource/fredoka':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/hind':
         specifier: ^5.3.1
         version: 5.3.1
@@ -72,9 +78,18 @@ importers:
       '@fontsource/noto-serif-devanagari':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/outfit':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/playfair-display':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/poppins':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/quicksand':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/rozha-one':
         specifier: ^5.3.1
         version: 5.3.1
@@ -561,8 +576,14 @@ packages:
   '@fontsource/dm-sans@5.3.1':
     resolution: {integrity: sha512-qe5M3z4+aqz7XsfqUCCNnLDnjb1K/NbejQMdgtEECgT2skQLzFpStZrJFPkNRUoNhZaejt6xba57uA+FRyEzJg==}
 
+  '@fontsource/dm-serif-display@6.0.0':
+    resolution: {integrity: sha512-FCD8QZ3yBwDiQLBWAHHm0lwkYCa5zsK4C9xI8SWfWTFPKn1hkMuTfYryQhQOABJYSYxwx9xfsPfy9niGy/B3zg==}
+
   '@fontsource/fraunces@5.3.2':
     resolution: {integrity: sha512-l14CWHpshd4LpLBQKL9EqVq7i7MD3ku3VZHjmSuH5UVaGSA6jl1zEWoNroEuRslzJHOcoP8CIz8zOru+5oWReQ==}
+
+  '@fontsource/fredoka@6.0.0':
+    resolution: {integrity: sha512-OYOtrtNoKMv6pao70YRNjdgwv5Ad4Da8/5sEtrJaaWjmwCd54K88TDGnSx1ilsEYcmA74tqh/ho5+mf4+G8Zeg==}
 
   '@fontsource/hind@5.3.1':
     resolution: {integrity: sha512-aAWibCWewkR3/GI22BNng3GEnulYFps2vLLtQcxcoxWeZRDa9fAVbPAdxWKaxBxW4jf0g5G2XX4lr27Q8enJ2w==}
@@ -576,8 +597,17 @@ packages:
   '@fontsource/noto-serif-devanagari@5.3.1':
     resolution: {integrity: sha512-Vlx+hNzYRKGCyXKMOLjDrqmyznC/ceJkmMkZPfzAtVeQ559AXMplLSA5h3KM8g5jquez76YowLA554RBSugbXQ==}
 
+  '@fontsource/outfit@6.0.0':
+    resolution: {integrity: sha512-GubOcuAWgNWAnaJ9fscQBNNB/kL0kPS0xm9sqX9RI9WpP0vqfVOd+186KztcRuWKmOMmBBzOrC8RQTGUyv5xbg==}
+
+  '@fontsource/playfair-display@6.0.0':
+    resolution: {integrity: sha512-2bn/RUl+AumclZLBf3w1CVtU866YfQ3u/xX9PYVU72Dm9fhrhVmOXZwOQJIjxDRM1rFqark4lSnqSmK8L/YKzw==}
+
   '@fontsource/poppins@5.3.1':
     resolution: {integrity: sha512-sH7ktN6Hs8VatX6SgvQCVDXk3HonZZNMPhjJT3PaY/4qhzDWKDcqydQG/550sqbjiSLrEqHTsr0EnAT+zcgq/A==}
+
+  '@fontsource/quicksand@6.0.0':
+    resolution: {integrity: sha512-JvBwSQ7l2XOQsDL89atAts3ouR+5lmI6Vx3hYoAvGZcjvTqc4cAjWZa8AWFhIbEke2+eCshkerbwnNIGCvDVfA==}
 
   '@fontsource/rozha-one@5.3.1':
     resolution: {integrity: sha512-r/0oh9jWiMxhejII9XroyCoS+PohcLR21nXoRtxmvOKHIZhJa2LgAtcfVsxLHVPSSr1t/M94MV3Y7ZovjFDkZA==}
@@ -2034,7 +2064,11 @@ snapshots:
 
   '@fontsource/dm-sans@5.3.1': {}
 
+  '@fontsource/dm-serif-display@6.0.0': {}
+
   '@fontsource/fraunces@5.3.2': {}
+
+  '@fontsource/fredoka@6.0.0': {}
 
   '@fontsource/hind@5.3.1': {}
 
@@ -2044,7 +2078,13 @@ snapshots:
 
   '@fontsource/noto-serif-devanagari@5.3.1': {}
 
+  '@fontsource/outfit@6.0.0': {}
+
+  '@fontsource/playfair-display@6.0.0': {}
+
   '@fontsource/poppins@5.3.1': {}
+
+  '@fontsource/quicksand@6.0.0': {}
 
   '@fontsource/rozha-one@5.3.1': {}
 

@@ -94,3 +94,16 @@ export function themeToCssVars(preset: string): Record<string, string> {
     "--mfy-tilt": t.letterTilt,
   };
 }
+
+/** More looks, built on the three originals so fonts stay ones we already load. */
+const look = (from: string, label: string, bg: string, surface: string, soft: string, text: string, muted: string, primary: string, accent: string, more: Partial<ThemeTokens> = {}): ThemeTokens =>
+  ({ ...THEMES[from]!, label, bg, surface, soft, text, muted, primary, accent, onPrimary: "#FFFFFF", ...more });
+
+Object.assign(THEMES, {
+  "lavender-dream": look("rose-garden", "Lavender dream", "#F4EEFF", "#FCFAFF", "#E5D8FF", "#2E1065", "#5B4B8A", "#6D28D9", "#DB2777", { fontHeading: `"DM Serif Display", "Noto Serif Devanagari", serif`, titleWeight: 400, radius: "29px", frame: "soft" }),
+  "ocean-breeze": look("rose-garden", "Ocean breeze", "#E8F7FF", "#F7FCFF", "#CBEBFF", "#082F49", "#3D6076", "#0369A1", "#0D9488", { fontHeading: `"Quicksand", "Noto Serif Devanagari", serif`, titleWeight: 700, radius: "23px", frame: "circle", letterTilt: "0.5deg" }),
+  "mint-fresh": look("marigold-sun", "Mint fresh", "#EAFBF1", "#F8FFFB", "#C9F2DA", "#052E1B", "#3E6B55", "#047857", "#CA8A04", { fontHeading: `"Outfit", "Noto Serif Devanagari", serif`, titleWeight: 700, radius: "21px", frame: "arch" }),
+  "bubblegum": look("marigold-sun", "Bubblegum", "#FFE4F3", "#FFF5FB", "#FFC7E6", "#500724", "#8A3D62", "#BE185D", "#7C3AED", { fontHeading: `"Fredoka", "Noto Serif Devanagari", serif`, titleWeight: 600, radius: "31px", frame: "soft" }),
+  "sunset-film": look("rose-garden", "Sunset film", "#2B1020", "#3D1A2E", "#55243F", "#FFEFE5", "#E3B8AC", "#C2410C", "#FBBF24", { fontHeading: `"Playfair Display", "Noto Serif Devanagari", serif`, titleWeight: 700, radius: "9px", frame: "soft", letterTilt: "-1deg" }),
+  "forest-night": look("marigold-sun", "Forest night", "#0B1F1A", "#122E26", "#1C4236", "#ECFDF5", "#A7D3C2", "#047857", "#FCD34D", { fontHeading: `"Cormorant Garamond", "Noto Serif Devanagari", serif`, titleWeight: 700, radius: "17px", frame: "circle" }),
+});

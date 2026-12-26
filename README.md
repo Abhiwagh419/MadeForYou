@@ -14,7 +14,7 @@ The product name, the operator name and the contact email are all in one file: `
 6. [Running it locally](#running-it-locally)
 7. [Configuration](#configuration)
 8. [Database](#database)
-9. [Login (Clerk)](#login-clerk)
+9. [Sign-in](#sign-in)
 10. [Email (Brevo) and the scheduler](#email-brevo-and-the-scheduler)
 11. [Spam check (Turnstile)](#spam-check-turnstile)
 12. [Tests and builds](#tests-and-builds)
@@ -45,7 +45,7 @@ The product name, the operator name and the contact email are all in one file: `
 | Website | React 19, Vite 7, a small hash router |
 | Server | Hono 4 on Cloudflare Pages Functions, Zod 4 for validation |
 | Data | Cloudflare D1 (SQLite). Photos are stored in D1 by default, R2 is optional |
-| Login | Clerk (`@clerk/clerk-react`) |
+| Login | Own: Google and email code |
 | Email | Brevo transactional API (free plan), sent from a scheduled Cloudflare Worker |
 | Spam check | Cloudflare Turnstile (optional) |
 | Tests | Vitest 3 and jsdom. The server tests run against a SQLite database built from the real migration files |
@@ -136,14 +136,11 @@ Set each one from `apps/studio` with `pnpm exec wrangler pages secret put NAME -
 | Secret | Needed | What it is |
 |---|---|---|
 | `SESSION_SECRET` | yes | At least 24 random characters (the status page warns if it is shorter). It signs the photo and gate passes, the invite links and the unsubscribe links, and it is mixed into page password hashes and visitor address hashes. **Changing it later breaks existing page passwords, invite links and unsubscribe links.** |
-| `CLERK_ISSUER` | yes | Your Clerk Frontend API URL. `CLERK_JWKS_URL` is worked out from it if you leave that out |
-| `CLERK_JWKS_URL` | no | The Frontend API URL plus `/.well-known/jwks.json` |
 | `ADMIN_TOKEN` | yes | A long random text. It opens the review page `#/admin`. Wrong guesses are limited to 10 per 10 minutes per visitor |
 | `BREVO_API_KEY` | for email | Brevo, Settings, SMTP and API, API keys |
 | `MAIL_FROM` | for email | An address you verified in Brevo (Settings, Senders) |
 | `MAIL_FROM_NAME` | no | Sender name. Default: MadeForYou |
 | `CRON_SECRET` | for email and clean-up | A long random text. The scheduler gets the same value (see below) |
-| `CLERK_SECRET_KEY` | no | Lets the server find an owner's email (for "ends soon" and the report mails) and delete the Clerk login when an account is deleted |
 | `REPORT_EMAIL` | no | Where "page reported" mails go, and the contact address shown in the report mails. Default: `MAIL_FROM` |
 | `PUBLIC_URL` | recommended | Your main address, like `https://madeforyou-9pj.pages.dev`. Used in email links so they never show a one-off deploy address |
 | `TURNSTILE_SECRET` | no | The Turnstile secret key. Set it together with `VITE_TURNSTILE_SITE_KEY` |
@@ -164,7 +161,6 @@ VITE_TURNSTILE_SITE_KEY=0x4AAAA...
 | Setting | Needed | What it is |
 |---|---|---|
 | `VITE_REMOTE` | yes | `1` makes the build talk to the server. Without it the site is in local mode and saves nothing for anyone. `pnpm run cf:deploy` refuses to deploy without it |
-| `VITE_CLERK_PUBLISHABLE_KEY` | yes | Your Clerk publishable key |
 | `VITE_SUPPORT_UPI` | no | Your UPI ID. It turns on the support page, the support card and the help pop-up. A UPI ID that is only a mobile number is refused, so a phone number never ends up on a public page |
 | `VITE_TURNSTILE_SITE_KEY` | no | The public Turnstile site key |
 | `VITE_API_URL` | no | Only if the API is on a different address from the website |
@@ -177,7 +173,6 @@ The workflows also use these. Set them under Settings, Secrets and variables, Ac
 |---|---|---|
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | secrets | Deploying and the database backup |
 | `BACKUP_PASSPHRASE` | secret | Encrypts the weekly backup |
-| `CLERK_FRONTEND_HOST` | variable | Your production Clerk domain, like `clerk.yourdomain.com`. The build puts it in the security policy |
 | `CSP_ENFORCE` | variable | `1` turns the security policy from report-only into enforced |
 | `SITE_URL` | variable | Your main address. Turns on the uptime check |
 
@@ -221,14 +216,13 @@ Backup: `pnpm exec wrangler d1 export madeforyou --remote --output backup.sql`. 
 
 A weekly encrypted backup also runs from `.github/workflows/backup.yml` (Sundays, and on demand from the Actions tab). Add a `BACKUP_PASSPHRASE` secret first, keep the repository private because the backup holds user data, and download the file now and then to keep a copy outside GitHub. To restore: `openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BACKUP_PASSPHRASE -in backup.sql.enc -out backup.sql`.
 
-## Login (Clerk)
+## Sign-in
 
-1. Create an application at dashboard.clerk.com and turn on the sign-in methods you want (email and Google work out of the box).
-2. Put the Publishable key in `VITE_CLERK_PUBLISHABLE_KEY` and the Frontend API URL in the `CLERK_ISSUER` secret.
-3. Sign-in opens a popup on the page. Google opens in a small window on computers, and on phones the page goes to Google and comes back, because phone browsers are bad at popups. If Clerk needs a full page it uses `/sign-in` and `/sign-up` on your own address (see `apps/studio/src/lib/ClerkBridge.tsx` and `CLERK_ROUTES` in `config.ts`). Cloudflare Pages opens the app for any address that has no file, so no extra redirect rule is needed. Do not add a `public/_redirects` rule that sends everything to `index.html`, because it would also catch `/sign-in` (a test checks this). You can also set the same two URLs in the Clerk dashboard under Configure, Paths.
-4. The server checks every login against Clerk's public keys and gives each person only their own data. `#/status` shows whether the server accepts your login and which Clerk address it expects.
+The app has its own sign-in: Google, or a 6 digit code by email (for in-app browsers such as Instagram). There are no passwords. Setup is in `SIGNIN-SETUP.md`. The server needs `SESSION_SECRET`, `GOOGLE_CLIENT_ID`, `BREVO_API_KEY` and `MAIL_FROM`; the build needs `VITE_GOOGLE_CLIENT_ID`. Sessions last 30 days.
 
-Clerk development instances show a "Development mode" label. Moving to a production instance needs a domain you own.
+## Photo storage
+
+Photos and songs go to extra D1 databases bound as `PHOTOS`, `PHOTOS2` ... `PHOTOS9`, filled in that order. Create each with `wrangler d1 create`, add it to `wrangler.toml`, then run `wrangler d1 execute <name> --remote --file ../../packages/api/photos.sql`. Never remove a binding that holds data.
 
 ## Email (Brevo) and the scheduler
 

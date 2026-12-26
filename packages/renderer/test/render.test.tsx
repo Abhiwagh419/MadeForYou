@@ -106,9 +106,9 @@ describe("editing and translations", () => {
 describe("themes are whole looks", () => {
   it("differ in type, frame shape and corners, not just colour", () => {
     const vars = Object.keys(THEMES).map((k) => themeToCssVars(k));
-    for (const key of ["--mfy-font-heading", "--mfy-frame-radius", "--mfy-radius", "--mfy-title-weight"]) {
-      expect(new Set(vars.map((v) => v[key])).size).toBe(vars.length);
-    }
+    for (const key of ["--mfy-font-heading", "--mfy-radius"]) expect(new Set(vars.map((v) => v[key])).size).toBe(vars.length);
+    // There are three frame shapes, so those and the weights repeat across the nine looks.
+    for (const key of ["--mfy-frame-radius", "--mfy-title-weight"]) expect(new Set(vars.map((v) => v[key])).size).toBeGreaterThanOrEqual(3);
   });
 
   it("applies the theme's variables to the page", () => {

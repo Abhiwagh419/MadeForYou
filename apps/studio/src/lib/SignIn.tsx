@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
 import { googleClientId } from "./config";
 import { detectInApp } from "./inapp";
+import { humanToken } from "./turnstile";
 import { Button } from "../ui/Button";
 import { InAppNotice } from "../ui/InAppNotice";
 
@@ -43,7 +44,7 @@ export default function SignIn({ onDone }: { onDone: (l: Login) => void }) {
   const submit = () =>
     run(async () => {
       if (!sent) {
-        await api("/auth/code", { json: { email }, auth: false });
+        await api("/auth/code", { json: { email, turnstile: await humanToken() }, auth: false });
         setSent(true);
       } else onDone(await api<Login>("/auth/verify", { json: { email, code }, auth: false }));
     });

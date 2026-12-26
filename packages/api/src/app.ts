@@ -151,7 +151,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
   };
   const ipOf = (c: Ctx) => hashIp(c.env.SESSION_SECRET, c.req.header("cf-connecting-ip") ?? c.req.header("x-forwarded-for") ?? "local");
 
-  mountSignIn(app, deps, { throttle, ipOf });
+  mountSignIn(app, deps, { throttle, ipOf, human: (c, t) => verifyTurnstile(c, t) });
 
   const ownedPage = async (c: Ctx, id: string, userId: string): Promise<PageRow> => {
     if (!PAGE_ID.test(id)) throw new HttpError(404, "Page not found");
