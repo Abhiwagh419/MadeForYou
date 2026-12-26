@@ -32,14 +32,54 @@ export interface State {
 }
 
 const KEY = "mfy:v1";
-let state: State = load();
+// Every account keeps its own pages on a shared device. The plain key holds work made while signed out.
+const keyFor = (id: string | null) => (id ? `${KEY}:${id}` : KEY);
+function signedInId(): string | null {
+  try {
+    return (JSON.parse(localStorage.getItem("mfy:session") ?? "null") as { userId?: string } | null)?.userId ?? null;
+  } catch {
+    return null;
+  }
+}
+let owner = signedInId();
+let state: State = open(owner);
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-function load(): State {
+function write(key: string, value: State) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+
+/** Signing in takes along the drafts made while signed out. Published pages come back from the server to their owner only. */
+function open(id: string | null): State {
+  const guest = load(KEY);
+  if (import.meta.env.VITE_REMOTE === "1") for (const [pid, p] of Object.entries(guest.pages)) if (p.status === "published") delete guest.pages[pid];
+  if (!id) return guest;
+  const mine = load(keyFor(id));
+  const drafts = Object.fromEntries(Object.entries(guest.pages).filter(([, p]) => p.status === "draft"));
+  const out = { pages: { ...mine.pages, ...drafts }, templates: { ...mine.templates, ...guest.templates } };
+  write(keyFor(id), out);
+  try {
+    localStorage.removeItem(KEY);
+  } catch {}
+  return out;
+}
+
+export function setAccount(id: string | null) {
+  if (id === owner) return;
+  clearTimeout(timer);
+  write(keyFor(owner), state);
+  owner = id;
+  state = open(id);
+  listeners.forEach((l) => l());
+}
+
+function load(key: string): State {
   const out: State = { pages: {}, templates: {} };
   try {
-    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;
+    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(key) : null;
     if (!raw) return out;
     const parsed = JSON.parse(raw) as State;
     for (const [id, p] of Object.entries(parsed.pages ?? {})) {
@@ -58,7 +98,7 @@ function persist() {
   clearTimeout(timer);
   timer = setTimeout(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      localStorage.setItem(keyFor(owner), JSON.stringify(state));
     } catch {}
   }, 250);
 }
@@ -73,8 +113,10 @@ export function resetState() {
   clearTimeout(timer);
   state = { pages: {}, templates: {} };
   try {
+    localStorage.removeItem(keyFor(owner));
     localStorage.removeItem(KEY);
   } catch {}
+  owner = null;
   listeners.forEach((l) => l());
 }
 

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { setTokenGetter } from "./api";
 import { authMode } from "./config";
+import { setAccount } from "../state/store";
 import SignIn, { type Login } from "./SignIn";
 import { Button } from "../ui/Button";
 import { Sheet } from "../ui/Controls";
@@ -64,6 +65,7 @@ const load = (): Login | null => {
 };
 
 export function saveLogin(l: Login | null) {
+  setAccount(l?.userId ?? null);
   try { l ? localStorage.setItem(SESSION_KEY, JSON.stringify(l)) : localStorage.removeItem(SESSION_KEY); } catch {}
   window.dispatchEvent(new Event("mfy:session"));
 }
