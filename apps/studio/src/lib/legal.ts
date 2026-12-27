@@ -5,7 +5,7 @@ export interface Legal { title: string; updated: string; summary: string; sectio
 
 const who = `${BRAND.name}, run by ${BRAND.operator} in Mumbai, India`;
 const mail = BRAND.contactEmail;
-export const LEGAL_UPDATED = "25 November 2026";
+export const LEGAL_UPDATED = "27 December 2026";
 
 export const TERMS: Legal = {
   title: "Terms of use",
@@ -17,6 +17,7 @@ export const TERMS: Legal = {
     { h: "3. Your content", p: ["The photos, words, voice notes and everything else you put on a page are yours. You are responsible for them."], ul: [
       "You give us permission to store your content, show it to the people you share it with, and send the emails you ask us to send. We use it for nothing else.",
       "Only upload what you have the right to use. Do not use other people's photos, music or writing unless you are allowed to.",
+      "Songs need extra care. Most film and album songs belong to a music label, and buying or streaming a song does not give you the right to upload it. Add only music you made yourself or have permission to use. If an owner complains, we take the song down.",
       "If a page shows another person, make sure they are happy for it to be there. For a child, ask a parent or guardian first.",
     ] },
     { h: "4. What is not allowed", p: ["You may not use MadeForYou to:"], ul: [
@@ -29,7 +30,13 @@ export const TERMS: Legal = {
       "attack or overload the website, or try to get into accounts or pages that are not yours",
     ] },
     { h: "5. Emails you send through MadeForYou", p: ["You can email a page to a person on a date you choose. Only email people who would be glad to hear from you. Every email includes a link to stop them, and we will never email an address that has stopped. We limit how many emails one page and one person can send."] },
-    { h: "6. Reports and removing pages", p: ["Anyone can report a page using the “Report this page” link. We read every report. We may take down a page, or close an account, if it breaks these terms or the law, and we may do this without warning when something serious is involved.", `If you think we made a mistake, write to ${mail} and we will look again.`] },
+    { h: "6. Reports and removing pages", ul: [
+      `Our Grievance Officer is ${BRAND.operator}. Write to ${mail} with the page link, what is wrong and how it affects you. If it is your work that was copied, say what the work is and why it is yours.`,
+      "We reply within 24 hours to say we have it, and decide within 7 days.",
+      "Requests to remove unlawful content are handled within 36 hours. If a page shows you naked or in a sexual act, or pretends to be you, including with edited pictures, we act within 2 hours of your complaint.",
+      "We follow orders from a court or the government within 3 hours.",
+      "Unhappy with our decision? You can appeal to the government's Grievance Appellate Committee within 30 days.",
+    ], p: ["Anyone can report a page using the “Report this page” link. We read every report. We may take down a page, or close an account, if it breaks these terms or the law, and we may do this without warning when something serious is involved.", `If you think we made a mistake, write to ${mail} and we will look again.`] },
     { h: "7. The free service", ul: ["There are limits, such as the number of pages and the photo space each person gets.", "If you would like to support MadeForYou with a payment, it is a voluntary gift. It buys nothing, unlocks nothing and is not refundable.", "Keep your own copies of photos and words you care about. We try to look after your pages, but we cannot promise they will always be available.", "We may add, change or remove features."] },
     { h: "8. Our responsibility", p: ["MadeForYou is provided without promises that it will always work or be free of errors. As far as the law allows, we are not responsible for losses that come from using a free service. Nothing here limits any right you have by law that cannot be limited."] },
     { h: "9. Ending your account", p: ["You can delete your account and everything in it at any time from the Account page. We may suspend or close an account that breaks these terms."] },
@@ -46,7 +53,7 @@ export const PRIVACY: Legal = {
     { h: "1. Who is responsible", p: [`${who}. Questions, requests and complaints about privacy: ${mail}.`] },
     { h: "2. What we keep, and why", ul: [
       "Your account. You sign in with Google or with a code sent to your email. We keep your email address and an ID for you. We never see a password. We use your email to sign you in and to send notices you would expect, such as “your page ends soon”.",
-      "Your pages. The words, photos, voice notes, dates, music and video links, and settings you add, so that your page can open for the people you share it with. A page password is kept only in scrambled form.",
+      "Your pages. The words, photos, voice notes, songs, dates, music and video links, and settings you add, so that your page can open for the people you share it with. A page password is kept only in scrambled form.",
       "Messages from visitors. If you add a wishes wall, reply box or RSVP, visitors can send a name, a message, an answer, the number of guests and a note. If a guest asks for an event reminder, they can also add an email address. You, the page owner, can see these.",
       "Emails you send. The address you send to, their name, your name, your note and the send time, so that we can send it and honour a request to stop.",
       "Reports. If someone reports a page, we keep the reason, what they wrote and the contact they chose to give. We email the page's owner to say it was reported (without saying who reported it), and when we decide, we email the owner and anyone who gave an email address, with our reason. These are one-off notes about that report, not a mailing.",

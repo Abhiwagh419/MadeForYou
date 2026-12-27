@@ -1,4 +1,4 @@
-import type { Template } from "@madeforyou/schema";
+import { createBlock, type Template } from "@madeforyou/schema";
 
 /** Questions in everyday words, per occasion: who it is for, what to write, which photos. */
 const ASKS: Record<string, [string, string, string]> = {
@@ -45,6 +45,34 @@ const ASKS: Record<string, [string, string, string]> = {
 /** Festivals share a shape; only the name changes. */
 const FESTIVALS: Record<string, string> = { diwali: "Diwali", holi: "Holi", eid: "Eid", christmas: "Christmas", navratri: "Navratri", dussehra: "Dussehra", "durga-puja": "Pujo", "ganesh-chaturthi": "Ganeshotsav", janmashtami: "Janmashtami", "makar-sankranti": "Sankranti", lohri: "Lohri", pongal: "Pongal", onam: "Onam", baisakhi: "Baisakhi", "gudi-padwa-ugadi": "Gudi Padwa or Ugadi", "independence-day": "Independence Day", "republic-day": "Republic Day", mahashivratri: "Mahashivratri", gurpurab: "Gurpurab" };
 
+type Words = { body: string; place: string; note: string; yes: string; no: string; spot: string; story: [string, string, string][] };
+const WORDS: Record<"love" | "family" | "friends" | "event", Words> = {
+  love: { body: "Start with one ordinary day you still think about. Then tell them what you usually keep to yourself.", place: "Our usual spot, or somewhere new", note: "Just us. Wear the thing I like", yes: "Good. I was hoping you would say that.", no: "Okay, pick another day and I will be there.", spot: "You were nervous and pretending not to be", story: [["Day one", "Before we knew", "What did you think the first time you saw them?"], ["Somewhere in between", "The day it changed", "When did it stop being casual?"], ["Now", "Still here", "What do you love about an ordinary day together?"]] },
+  family: { body: "Think of one thing they did for you without being asked. Write that down first.", place: "Home. You know the way", note: "Come hungry", yes: "Done. There will be a plate waiting.", no: "We will miss you. Call us that evening.", spot: "Where this story keeps coming back to", story: [["When I was small", "What I remember first", "A smell, a song or something they always said"], ["Growing up", "When you showed up", "Which day did they have your back?"], ["Today", "What I see now", "What do you understand about them that you did not before?"]] },
+  friends: { body: "Skip the speech. Tell the story you two always end up retelling, then say why it matters.", place: "The usual adda", note: "No last-minute cancelling this time", yes: "Legend. See you there.", no: "Noted. You owe us a treat.", spot: "Where most of the bad ideas started", story: [["First meeting", "We were not impressed", "What did you think of each other at first?"], ["Peak chaos", "That one day", "The story nobody else believes"], ["These days", "Still putting up with you", "What has not changed?"]] },
+  event: { body: "Say who this is for, what you are celebrating and the one thing you hope they remember.", place: "Venue name, area and a nearby landmark", note: "Please come by 7 pm so we can start on time", yes: "Lovely. See you there.", no: "Sorry you cannot make it. Thank you for telling us.", spot: "Ask for the gate near the main road", story: [["The beginning", "How this started", "Where did it all begin?"], ["The middle", "What it took", "A moment worth remembering"], ["The big day", "Here we are", "What happens next?"]] },
+};
+const groupOf = (key: string) =>
+  /anniversary|girlfriend|valentine|karwa|engagement|miss-you|soft-launch|green-flags|sorry/.test(key) && key !== "work-anniversary" ? "love"
+  : /mothers|fathers|raksha|bhai|pet|teachers|baby|get-well/.test(key) ? "family"
+  : /friendship|roast|birthday$|photo-dump|wrapped|get-together|farewell|sign|just-because|graduation/.test(key) ? "friends"
+  : "event";
+
+/** Swaps the block library's stock examples for ones that suit the occasion. */
+function reword(type: string, fields: Record<string, unknown>, ph: string[], w: Words) {
+  const stock = createBlock(type, "blk_stock1").fields as Record<string, unknown>;
+  const next: Record<string, unknown> = { ...fields };
+  const swap = (k: string, v: unknown) => {
+    if (ph.includes(k) && JSON.stringify(fields[k]) === JSON.stringify(stock[k])) next[k] = v;
+  };
+  if (type === "letter") swap("body", w.body);
+  if (type === "event") { swap("place", w.place); swap("note", w.note); }
+  if (type === "rsvp") { swap("thanksYes", w.yes); swap("thanksNo", w.no); }
+  if (type === "map") swap("note", w.spot);
+  if (type === "timeline") swap("items", (stock.items as object[]).map((it, i) => ({ ...it, date: w.story[i % 3]![0], title: w.story[i % 3]![1], text: w.story[i % 3]![2] })));
+  return next as never;
+}
+
 export function personalise(t: Template): Template {
   const key = t.meta.occasions[0]!;
   const fest = FESTIVALS[key];
@@ -57,5 +85,5 @@ export function personalise(t: Template): Template {
     gallery: { items: photos },
     song: { audio: "Which song feels like them?" },
   };
-  return { ...t, content: { ...t.content, blocks: t.content.blocks.map((b) => (by[b.type] ? { ...b, asks: by[b.type] } : b)) } };
+  return { ...t, content: { ...t.content, blocks: t.content.blocks.map((b) => ({ ...b, fields: reword(b.type, b.fields, b.ph, WORDS[groupOf(key)]), ...(by[b.type] ? { asks: by[b.type] } : {}) })) } };
 }
